@@ -171,9 +171,11 @@ module p_sear_bracket() {
   difference() {
     union() {
       translate([0,0,0]) cube([20,3,27]);                                 // base, x 0..20, y 0..3, z 0..27
-      for (z=[7,17]) translate([0,0,z]) hull() { cube([20,3.0,3]); translate([10,52,0]) cylinder(d=20,h=3); }   // ears, 7 mm apart
+      for (z=[7,17]) translate([0,0,z]) { hull() { cube([20,3.0,3]); translate([10,52,0]) cylinder(d=20,h=3); }   // ears, 7 mm apart
+                                           hull() { translate([10,52,0]) cylinder(d=10,h=3); translate([29,46,0]) cylinder(d=14,h=3); } }   // tab for the safety pin
     }
     translate([10,52,-1]) cylinder(d=4.4,h=40,$fn=24);
+    translate([29,46,-1]) cylinder(d=4.4,h=40,$fn=24);                       // safety pin: M4 x 70 bolt from the back plate
     for (x=[6,14]) for (z=[3.5,23.5]) translate([x,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=6,$fn=16);
   }
 }
@@ -181,13 +183,17 @@ module p_sear_bracket() {
 // ---- tunnel --------------------------------------------------------------------------------------------------
 ROOF_X_REAR = [-148,-124,-100];  ROOF_X_FRONT = [40,90,140];
 module wall_profile() translate([-156,2]) square([306,92]);               // y 2 .. 94, roof sits on top
-module p_wall_a() {
+module p_wall_a(slot=false) {
   difference() {
     linear_extrude(6) intersection() { wall_profile(); translate([-156,-20]) square([171,140]); }
     translate([-3,0,3]) cube([18,200,4]);                                 // lap rebate (top half)
     for (y=[20,70]) translate([6,y,-1]) cylinder(d=3.4,h=8,$fn=16);
     for (x=ROOF_X_REAR) translate([x,94.01,3]) rotate([90,0,0]) cylinder(d=2.6,h=12,$fn=12);   // roof screw pilots
     for (x=[-126,-114]) for (zz=[-0.01,6.01]) translate([x,70,zz]) cylinder(d=2.6,h=8,center=true,$fn=12);   // band-post pilots, either face
+    if (slot) {
+      translate([-150,17,-1]) cube([20,14,8]);                                                     // bait drawer slot
+      for (y=[11,37]) translate([-140,y,6.01]) cylinder(d=2.6,h=8,center=true,$fn=12);            // guide screw pilots
+    }
   }
   translate([-150,0,0]) difference() { cylinder(d=12,h=6); translate([0,0,-1]) cylinder(d=BORE,h=8,$fn=32); }   // hinge lug
 }
@@ -202,7 +208,6 @@ module p_wall_b() {
 module p_rear_wall() difference() {
   cube([6,86,90]);                                                         // x -156..-150, y 8..94 (8 mm slit above the floor clears the hinge), z -45..45
   for (y=[22,62]) for (z=[15,75]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=4.4,h=8,$fn=20);   // mount bolts (world y 30,70; z -30,30)
-  for (z=[31,59]) translate([-1,16,z]) rotate([0,90,0]) cylinder(d=3.4,h=8,$fn=16);                      // bait-cup screws
 }
 // roof sections: local x along the tunnel, z across (102 wide = tunnel + both walls), y thickness 6
 module roof_holes(xs) { for (x=xs) for (z=[3,99]) translate([x,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16); }
@@ -294,10 +299,23 @@ module p_mount_plate() difference() {                                           
   for (z=[18,142]) translate([-1,15,z-4]) cube([8,100,8]);                                    // strap slots
   for (y=[10,120]) for (z=[8,152]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=5,h=8,$fn=20);
 }
-module p_bait_cup() difference() {
-  union() { translate([0,-17,-17]) cube([3,34,34]); rotate([0,90,0]) cylinder(d=26,h=14,$fn=40); }
-  translate([3,0,0]) rotate([0,90,0]) cylinder(d=20,h=12,$fn=40);
-  for (z=[-14,14]) translate([-1,0,z]) rotate([0,90,0]) cylinder(d=3.4,h=6,$fn=16);
+// bait drawer: slides through the +z wall so the bait can be changed without reaching into the tunnel
+module p_bait_drawer() difference() {
+  union() { cube([18,8,140]); translate([9,8,128]) cylinder(d=14,h=12,$fn=32); }               // tray + finger knob
+  translate([2,4,4]) cube([14,5,34]);                                                          // bait well at the inner end
+}
+module p_bait_guide() difference() {                                                           // screws to the outside of the +z wall
+  union() {
+    cube([24,32,4]);                                                                           // flange
+    translate([0,9,4]) cube([24,3,36]);                                                        // channel floor
+    for (x=[0,22]) translate([x,9,4]) cube([2,14,36]);                                         // channel sides, open top
+  }
+  translate([2,9,-1]) cube([20,14,6]);                                                         // opening through the flange
+  for (y=[3,29]) translate([12,y,-1]) cylinder(d=3.4,h=6,$fn=16);
+}
+module p_safety_tag() difference() {                                                           // red flag that sits under the bolt head
+  union() { linear_extrude(3) hull() { circle(d=12); translate([34,0]) circle(d=22); } }
+  translate([0,0,-1]) cylinder(d=4.6,h=6,$fn=24);
 }
 module p_band_post() difference() {                                                         // screws to the outside of the +z wall
   union() { translate([-12,-12,0]) cube([24,24,4]); cylinder(d=6,h=18,$fn=24); translate([0,0,14]) cylinder(d=10,h=4,$fn=24); }
@@ -312,6 +330,7 @@ module plate_holes(kind) {
   if (kind!="back") { translate(P_P1) circle(d=BORE); translate(P_P2) circle(d=BORE); translate(P_P3) circle(d=BORE); translate(ANCH) circle(d=BORE); }
   if (kind=="mid") { translate([-140,196]) circle(d=4.4); translate([-160,170]) circle(d=3.4); }    // stop-lever pivot, band post
   if (kind!="mid") for (x=[-148,-128]) for (y=[112,124]) translate([x,y]) circle(d=3.4,$fn=16);    // foot screws
+  if (kind=="back") translate([-127,146]) circle(d=4.4,$fn=24);                                    // safety pin
   for (p=[[-210,108],[40,108],[-210,375],[40,375],[-85,375]]) translate(p) circle(d=6.4,$fn=24);   // M6 spacer rods
 }
 module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) plate_outline(); plate_holes(kind); } }
@@ -320,7 +339,7 @@ module p_hanger2d() difference() { hanger2d(); circle(d=4.4); translate([LR,0]) 
 
 // ---- world-placed groups (used by the assembly and the fit checks) --------------------------------------------------------
 module at(p, z, rz=0) translate([p[0],p[1],z]) rotate([0,0,rz]) children();
-module w_walls()  { for (s=[-1,1]) translate([0,0,s>0?45:-51]) { p_wall_a(); p_wall_b(); } }
+module w_walls()  { for (s=[-1,1]) translate([0,0,s>0?45:-51]) { p_wall_a(slot=(s>0)); p_wall_b(); } }
 module w_roof()   { translate([-156,94,-51]) p_roof_rear(); translate([26,94,-51]) p_roof_front(); translate([-156,8,-45]) p_rear_wall(); }
 module w_floor(t=0) translate([HINGE_X,0,-76]) rotate([0,0,-floorAng(t)]) { p_floor_a(); translate([140,0,0]) p_floor_b(); }
 module w_bar(t=0) translate([SH[0],SH[1],0]) rotate([0,0,barAlpha(t)]) {
@@ -369,7 +388,11 @@ module w_rods() {                                          // 3 mm threaded rods
   translate([-131,-2,-26]) rotate([-90,0,0]) cylinder(d=3,h=150,$fn=12);     // nut sits on top of the sear arm (lost motion)
   translate([-120,-2,30])  rotate([-90,0,0]) cylinder(d=3,h=190,$fn=12);     // nut sits on top of the stop lever
 }
-module w_bait() translate([-150,24,0]) p_bait_cup();
+module w_bait(out=0) {                                    // out: 0 = pushed in (bait in the tunnel), 70 = pulled out for rebaiting
+  translate([-149,20,-18+out]) p_bait_drawer();
+  translate([-152,8,51]) p_bait_guide();
+}
+module w_safety() translate([-127,146,-90]) cylinder(d=4,h=70,$fn=20);   // M4 x 70 bolt that locks the sear (and so the whole trigger)
 module w_post() if (TEST) translate([-120,70,51]) p_band_post();
 
 module assembly(t=0) {
@@ -385,6 +408,7 @@ module assembly(t=0) {
   color("lightgray", 0.35) w_plates();
   color("peru")      { w_feet(); w_mount(); w_bait(); w_post(); }
   color("dimgray")   w_rods();
+  color("red")       w_safety();
 }
 
 // ---- PART LIST --------------------------------------------------------------------------------------------------------------
@@ -407,6 +431,10 @@ else if (part=="stop_lever")  p_stop_lever();
 else if (part=="sear")        p_sear();
 else if (part=="sear_bracket") p_sear_bracket();
 else if (part=="wall_a")      p_wall_a();
+else if (part=="wall_a_slot") p_wall_a(slot=true);
+else if (part=="bait_drawer") p_bait_drawer();
+else if (part=="bait_guide")  p_bait_guide();
+else if (part=="safety_tag")  p_safety_tag();
 else if (part=="wall_b")      p_wall_b();
 else if (part=="rear_wall")   p_rear_wall();
 else if (part=="roof_rear")   p_roof_rear();
@@ -423,7 +451,6 @@ else if (part=="stop_block")  p_stop_block();
 else if (part=="foot_back")   p_foot_back();
 else if (part=="foot_front")  p_foot_front();
 else if (part=="mount_plate") p_mount_plate();
-else if (part=="bait_cup")    p_bait_cup();
 else if (part=="band_post")   p_band_post();
 else if (part=="band_lever")  p_band_lever();
 else if (part=="plate_back")  plate("back");

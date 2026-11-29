@@ -5,9 +5,9 @@ cd "$(dirname "$0")"
 mkdir -p stl dxf
 PARTS="gear_pc_Gc gear_p1_G1 gear_p2_G2 gear_p3_esc anchor gear_Gd ratchet drive_pawl cord_spool
 cam_kill cam_floor stop_disc stop_lever sear sear_bracket
-wall_a wall_b rear_wall roof_rear roof_front floor_a floor_b
+wall_a wall_a_slot wall_b rear_wall roof_rear roof_front floor_a floor_b
 bar_arm kill_bar crank yoke_plate yoke_plate_lug roller stop_block band_post band_lever
-foot_back foot_front mount_plate bait_cup
+foot_back foot_front mount_plate bait_drawer bait_guide safety_tag
 plate_back plate_mid plate_front"
 for p in $PARTS; do echo "stl/$p.stl"; openscad -q -D "part=\"$p\"" -o "stl/$p.stl" squirrel_trap.scad; done
 for p in plate_back_2d plate_mid_2d plate_front_2d hanger_2d; do echo "dxf/$p.dxf"; openscad -q -D "part=\"$p\"" -o "dxf/$p.dxf" squirrel_trap.scad; done
