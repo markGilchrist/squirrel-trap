@@ -4,6 +4,10 @@ Parametric OpenSCAD model of the self-resetting trap, set up as a **weak test ri
 This is a first prototype. It has been checked for part-to-part collisions in the model, **not built or run**.
 Expect to iterate on the escapement timing, the sear and the stop lever.
 
+> **Do not print the trigger parts from this version yet.** A flaw was found after v5 was published: the treadle is part of the tilting floor, so when the floor tilts at 60 to 64 s it drags the two treadle rods down about 12 to 19 mm. That holds the sear and the stop lever released through the whole re-arm, so the arms would not latch at the top and would fall again. The fix (a floor-mounted lever that pushes a loose rod up, so the trigger resets itself when the floor drops away) is not in these files. The gear train, plates, cams, floor, walls and roofs are not affected. This warning stays until the trigger is redesigned.
+>
+> Also note: `torque_calc.py` and the README describe the crank-and-link lift. A gear-and-rack lift was investigated and rejected: a rack stopped by the latch would be hit by the last tooth of the cam-shaft segment as it leaves.
+
 ![assembly](img/assembly_iso.png)
 
 ```
