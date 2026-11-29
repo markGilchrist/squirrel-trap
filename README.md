@@ -1,88 +1,107 @@
-# Clockwork squirrel trap: printable test rig
+# Clockwork squirrel trap: printable test rig (v2)
 
-Parametric OpenSCAD model of the self-resetting trap from the web model, set up as a **weak-spring test rig**.
-Units are millimetres. Nothing here is a finished or tested trap.
+Parametric OpenSCAD model of the self-resetting trap, set up as a **weak-spring test rig**. Units are millimetres.
+This is a first prototype. It has been checked for part-to-part collisions in the model, **not built or run**.
+Expect to iterate on the escapement timing, the sear and the stop lever.
+
+![assembly](img/assembly_iso.png)
 
 ```
-./export_stls.sh                 # writes stl/ (all parts) and dxf/ (frame plates)
-python3 torque_calc.py 2 6       # drive torque for a 2 N band test and a 6 J full-strength spring
-openscad squirrel_trap.scad      # assembly preview; -D 'part="gear_p1_G1"' etc. for single parts
+./export_stls.sh                 # writes stl/ (printable parts) and dxf/ (frame plates, hanger strap)
+python3 torque_calc.py 1 6       # drive weight for a 1 N band test, and the full-strength 6 J case
+openscad squirrel_trap.scad      # assembly preview; -D 'part="gear_p1_G1"' for one part
 ```
 
-## What the test rig does and does not do
+## Safety: what this rig is and is not
 
-- **Strike:** two rubber bands on a short lever pull the bar shut (`TEST = true`). With 2 N bands the bar has about 0.12 J.
-- **Finger-safe stop:** `stop_block` x2 bolts inside the tunnel walls and stops the bar `STOP_GAP` = 25 mm above the floor. The bar can never close below that gap, so it cannot crush anything thicker than 25 mm, but keep fingers out of the tunnel anyway.
-- **Everything else is real:** cam, yoke, sear, stop pawl, gear train, escapement, tilting floor, 100 s cycle.
-- Test it with a **plush toy or a sock of sand on the treadle, never an animal**. Keep hands out of the tunnel and away from the gears while it runs, and wear eye protection when it snaps shut.
+- **Strike:** rubber bands on a lever, about 2 N. The bar's closing angle is set by the cam's base circle, so it stops **25 mm above the floor** (`TEST = true`). Print the two `stop_block` parts as a second stop.
+- It cannot crush anything thinner than 25 mm. Keep fingers out of the tunnel, and away from gears and cams while it runs. The re-cock and floor-tilt stages have pinch points.
+- Test with a **plush toy or a sock of sand (about 300 g or more)** on the treadle. Never an animal.
+- `TEST = false` makes a bar that closes fully. Do not use that until the rig works and you have a proper spring design (see the torque finding below).
 
-## Findings from the build that change the earlier plan
+## The cycle (100 s) and how each stage works
 
-1. **Full strength does not work with this gearing.** With the drum turning 1 for 6 of the cam shaft, a 6 J strike needs
-   about **90 N·m at the drum** (`torque_calc.py`). No printed train or drill-wound spring will do that.
-   The test rig only needs 1 to 5 kg of hanging weight, which is why it is fine for now.
-   For full strength: gear the drum *up* (drum faster than the cam shaft), lengthen `T_LIFT` to 40 s or more, and use a
-   steel or machined train. Expect roughly 20 N·m at the drum, about a 13-turn power spring, and a 140 s cycle.
-2. **The escapement is a concept.** A bare anchor with no pendulum or balance spring runs at a rate set by its own
-   inertia and the drive torque. Expect to tune the dwell by adding M5 nuts to the anchor pocket. Measure it before trusting "60 s".
-3. **The web model shows a 7 s lift; the CAD uses 20 s** to cut peak torque. Cam profiles come from the timeline
-   parameters at the top of the .scad file, so changing them regenerates the cams.
-4. The gear train was checked for tooth overlap at several cam angles: zero interference for all four meshes
-   (a deliberately mis-phased control did overlap). Tooth backlash is `BL`; raise it if your printer over-extrudes.
+| Time | What happens | Part that does it |
+|---|---|---|
+| 0 s | Treadle dips about 8 mm. Two rods pull the **sear** and the **stop lever** off their catches. | treadle, rods, sear, stop_lever |
+| 0 to 60 s | Strike spring closes the bar. The cam shaft turns slowly, paced by the escapement. | gear train, anchor |
+| 60 to 64 s | Floor cam lets the floor tilt. The carcass falls out, so the treadle springs back up. | cam_floor, hanger strap, floor_a |
+| 64 to 84 s | Kill-bar cam pushes the yoke, the crank lifts the bar and re-cocks the spring. The sear drops back over the yoke's lug. | cam_kill, yoke_plate, crank |
+| 88 to 94 s | Floor returns level. | cam_floor |
+| 98 to 100 s | Stop lever drops into the disc notch and the cam shaft parks. | stop_disc, stop_lever |
 
-## Test drive: weight instead of mainspring
+**Cycle order matters.** The floor tilts *before* the bar lifts. If the carcass still sat on the treadle when the bar came up, the treadle would hold the sear open and the bar would snap shut again.
+The web demo shows the older order, so it no longer matches this CAD.
 
-Wind a cord (paracord) around the drum's outer groove area and hang a weight from it. The cord pays out about 37 mm per cycle.
+## Findings that matter before you print
 
-| Band force | Weight on the 35 mm drum (incl. 2x margin) |
-|---|---|
-| 1 N | about 2.6 kg |
-| 2 N | about 5.2 kg |
+1. **Full strength does not work with this gearing.** With the drum turning 1 for every 6 turns of the cam shaft, a 6 J strike needs about 90 N·m at the drum. For a real spring: gear the drum up, lengthen `T_LIFT` to 40 s or more, use a metal train. That points to about 20 N·m and a roughly 13-turn power spring.
+2. **The escapement is a concept.** A bare anchor with no pendulum runs at a rate set by its inertia and the drive torque. Add M5 nuts to the anchor pocket to slow it, and time it before trusting "60 s".
+3. **Gear meshes** were checked for tooth overlap at several cam angles: none (earlier build; the gears are unchanged).
+4. **Parts that rely on tolerances:** the treadle is printed in place with a 1.2 mm living hinge (use PETG). The sear and stop lever use lost-motion rods: the nut sits **above** the arm, so the arm can slide down the rod freely.
 
-Start at 1 N. If the cam stalls mid-lift, add weight in 0.5 kg steps or lubricate before strengthening the bands.
+## Assembly order
+
+1. Tunnel: join `wall_a` + `wall_b` (two sides) with the lap joint and M3 bolts. Fit `rear_wall` between them, then roofs on top with M3x20 screws into the wall tops. Bolt `mount_plate` to the rear wall (4x M4).
+2. Floor: press the 4 mm hinge pin through the wall lugs and `floor_a` knuckles. Bolt `floor_b` to `floor_a` through the lap.
+3. Cage: three frame plates on five M6 rods (back plate z -82, mid plate z 34, front plate z 88). Fit `foot_back` and `foot_front` to the outer plates, then screw them to the roof rear piece.
+4. Shafts: 6 mm cam shaft through all three plates with `cam_floor` outside the back plate, `cam_kill`, `stop_disc` and `gear_pc_Gc`, each fixed with an M3 grub screw. 6 mm kill-bar shaft with the two `bar_arm`s, `crank` and `band_lever`.
+5. Gears: p1/G1, p2/G2, p3/escape wheel and the anchor on 4 mm rods between the mid and front plates.
+6. Drive: M8 bolt through the mid and front plates with `gear_Gd` free on it, `ratchet` fixed with a grub screw, `drive_pawl` on an M4 bolt, `cord_spool` outside the front plate.
+7. Yoke: two `yoke_plate`s (one with the lug), `roller` on an M4 axle. The crank pin is an M4x28 bolt through the crank and both plate windows.
+8. Triggers: `sear_bracket` on the roof (4x M3), `sear` on an M4 bolt, `stop_lever` on an M4 bolt through the mid plate. Two 3 mm rods from the treadle holes up through the roof holes, with a nut on top of each arm.
+9. Floor hanger: flat-bar strap from `dxf/hanger_2d.dxf` between the lug on the floor wing and the floor roller, on the outer side of the back plate.
+10. Rubber bands: from `band_lever` to `band_post` (screwed to the outside of the +z wall at x -120, y 70). One for the stop lever tail, one for the ratchet pawl.
+11. Weight: cord on the spool, 1 to 3 kg to start (`python3 torque_calc.py 1`).
 
 ## Bill of materials (hardware you buy)
 
 | Qty | Item | Used for |
 |---|---|---|
-| 1 | 6 mm steel rod, about 200 mm | Cam shaft |
-| 1 | 6 mm steel rod, about 180 mm | Kill-bar shaft |
-| 6 | 4 mm rod or M4 bolts, 40 to 60 mm | Gear and anchor axles, hinge pin (300 mm) |
-| 5 | M6 threaded rod, about 180 mm, with nuts | Plate spacers |
-| 6 | M3 x 12 grub screws and M3 nuts | Cams, stop disc, compound gear on the cam shaft |
-| 8 | M3 x 16 bolts and nuts | Wall lap joints |
-| 2 | 624ZZ bearings on M4 bolts | Cam rollers (not yet modelled) |
-| 2 | 2.5 mm rod or wire, 303 mm, with eyelets | Floor hangers (not yet modelled) |
-| 2 | Rubber bands, about 60 mm | Test strike spring |
-| 1 | 3 to 5 kg weight and 2 m paracord | Test drive |
+| 1 | 6 mm steel rod, 160 mm | Cam shaft (z -100 to 60) |
+| 1 | 6 mm steel rod, 190 mm | Kill-bar shaft |
+| 1 | 4 mm rod, 150 mm | Floor hinge pin |
+| 1 | 4 mm rod, 100 mm | Bar rod through the arm tips |
+| 4 | 4 mm rod, 60 mm | p1/G1, p2/G2, p3/esc and anchor axles |
+| 1 | M8 x 110 hex bolt, nuts, washers | Drive arbor (13 mm head for a drill socket) |
+| 5 | M6 threaded rod, 190 mm, 20 nuts and washers | Frame spacers |
+| 2 | 3 mm threaded rod, 160 mm and 200 mm, 8 M3 nuts | Treadle rods |
+| 8 | M4 bolts and nuts (16 to 30 mm) | Crank pin, roller axles, sear and lever pivots, drive pawl |
+| 6 | M3 grub screws, 6 M3 nuts | cam_kill, cam_floor, stop_disc, pc/Gc, ratchet, spool, band_lever |
+| about 40 | M3 screws 12 to 20 mm, nuts | Lap joints, roofs, feet, brackets, post |
+| 1 | Flat bar 12 x 3 x 315 mm (or laser-cut) | Floor hanger |
+| 6 | Rubber bands | Strike (2), stop lever, drive pawl, spares |
+| 1 | 1 to 3 kg weight and 2 m paracord | Test drive |
 
-## Parts and print notes
+## Print list (PLA is fine indoors; PETG for the floor and anything that flexes)
 
-PLA is fine on the bench. PETG or ASA if it goes outside. Print gears and cams flat, 4 perimeters, 30% infill, 0.2 mm layers. Ream the 4 mm and 6 mm holes.
+Gears and cams: 4 perimeters, 30% infill, 0.2 mm layers, flat on the bed.
 
-| Part (STL) | Qty | Notes |
+| Part | Qty | Notes |
 |---|---|---|
-| gear_pc_Gc, gear_p1_G1, gear_p2_G2, gear_p3_esc | 1 each | Compound gears: small gear and big gear on one sleeve |
-| gear_Gd_drum | 1 | Hex arbor is printed upright and is weak: use for hand tests only, then swap in a steel hex stub |
-| anchor | 1 | M5 nut pocket for tuning |
-| cam_kill, cam_floor, stop_disc | 1 each | Pinned to the shaft with M3 grub screws |
-| pawl | 1 | Needs a guide slot in the mid plate (not yet modelled) |
-| wall_a, wall_b | 2 each | Half-thickness lap joint over x = -3 to 15 |
+| gear_pc_Gc, gear_p1_G1, gear_p2_G2, gear_p3_esc, anchor | 1 each | |
+| gear_Gd, ratchet, drive_pawl, cord_spool | 1 each | |
+| cam_kill, cam_floor, stop_disc | 1 each | Cam shapes are generated from the timeline parameters |
+| stop_lever, sear, sear_bracket | 1 each | stop_lever and sear have a finger on the back: print on the flat side |
+| wall_a, wall_b | 2 each | Lap joint |
 | rear_wall, roof_rear, roof_front | 1 each | |
-| floor_a, floor_b, treadle | 1 each | Lap joint, hinge knuckles on floor_a |
+| floor_a (PETG), floor_b | 1 each | floor_a includes the in-place treadle and living hinge |
 | bar_arm | 2 | |
-| kill_bar | 1 | Replace with 8 mm rod if you want it stiffer |
-| crank, yoke, sear | 1 each | Crank includes the rubber-band lever |
-| stop_block | 2 | Finger-safe stop (TEST) |
-| band_post | 2 | Anchors for the rubber bands, on the outside of the walls |
-| plate_back, plate_mid, plate_front | 1 each | 270 x 285 mm: too big for most printers. Laser-cut or CNC 3 mm acrylic or ply from `dxf/`, or print on a large bed |
+| kill_bar, crank, band_lever | 1 each | |
+| yoke_plate, yoke_plate_lug | 1 each | Lug is on the one that sits at z -10 to -5 |
+| roller | 2 | |
+| stop_block | 2 | Optional second stop |
+| band_post | 1 | |
+| foot_back, foot_front | 1 each | |
+| mount_plate | 1 | 160 x 130 mm |
+| bait_cup | 1 | |
+| plate_back, plate_mid, plate_front | 1 each | **270 x 285 mm: too big for most beds.** Laser-cut or CNC 3 mm acrylic or ply from `dxf/`, or print on a large bed |
 
-## Not modelled yet (needed before it runs)
+## Known weak points
 
-- Treadle-to-sear release link
-- Roller and floor-hanger hardware
-- Pawl guide slot
-- Brackets joining the clockwork plates to the tunnel
-- Post, bait hook, and a mount for the weight cord
-
-Say the word and I'll add these next.
+- The escapement rate is untested.
+- The sear catch and stop lever are designed by reasoning, not tested. Expect to file or shim the lug, the finger and the tooth.
+- The rods run through the tunnel interior (the treadle holes to the roof). The squirrel dummy won't touch them, but a real animal might.
+- The printed kill bar is not strong. Use an 8 mm rod through the arm tips for anything beyond testing.
+- Cam lobes are steep. A longer `T_LIFT` will ease them.
+- The tunnel is 300 x 90 x 94 mm inside with the bar 146 mm from the bait. Confirm it suits the species before you trust the kill position.

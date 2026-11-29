@@ -7,7 +7,7 @@ bar lifts. That peak, multiplied by the gear ratio back to the drum, is what the
 import math, sys
 CYC, T_DWELL, T_LIFT = 100, 60, 20          # keep in step with squirrel_trap.scad
 RATIO_DRUM_TO_CAM = 90 / 15                 # drum turns 1 for every 6 turns of the cam shaft
-DRUM_R = 0.035                              # m, drum radius in the CAD
+DRUM_R = 0.030                              # m, cord spool barrel radius in the CAD
 LEVER = 0.040                               # m, rubber-band lever on the kill-bar shaft
 smooth = lambda u: 0 if u <= 0 else 1 if u >= 1 else 0.5 - 0.5 * math.cos(math.pi * u)
 
