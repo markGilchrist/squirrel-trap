@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p stl dxf
 PARTS="gear_pc_Gc gear_p1_G1 gear_p2_G2 gear_p3_esc anchor gear_Gd ratchet drive_pawl cord_spool
 cam_kill cam_floor stop_disc stop_lever sear sear_bracket
-drop_bar lift_plate_foot lift_plate lift_frame roller
+hammer_arm hammer_crank hammer_bar link band_post lift_plate_foot lift_plate lift_frame roller
 wall_a wall_a_slot wall_b rear_wall roof_rear roof_mid roof_front floor_a floor_b
 foot_back foot_front mount_plate bait_drawer bait_guide safety_tag
 plate_back plate_mid plate_front"

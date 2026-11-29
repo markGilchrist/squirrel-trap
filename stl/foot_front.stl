@@ -2015,20 +2015,6 @@ solid OpenSCAD_Model
       vertex 33.5706 0 8.65056
     endloop
   endfacet
-  facet normal 0.195072 0 0.980789
-    outer loop
-      vertex 31.3494 6 6.4294
-      vertex 32 0 6.3
-      vertex 32 6 6.3
-    endloop
-  endfacet
-  facet normal 0.195072 0 0.980789
-    outer loop
-      vertex 32 0 6.3
-      vertex 31.3494 6 6.4294
-      vertex 31.3494 0 6.4294
-    endloop
-  endfacet
   facet normal 0.831479 -0 0.555556
     outer loop
       vertex 30.4294 0 7.34944
@@ -2041,6 +2027,20 @@ solid OpenSCAD_Model
       vertex 30.7979 6 6.79792
       vertex 30.4294 0 7.34944
       vertex 30.7979 0 6.79792
+    endloop
+  endfacet
+  facet normal 0.195072 0 0.980789
+    outer loop
+      vertex 31.3494 6 6.4294
+      vertex 32 0 6.3
+      vertex 32 6 6.3
+    endloop
+  endfacet
+  facet normal 0.195072 0 0.980789
+    outer loop
+      vertex 32 0 6.3
+      vertex 31.3494 6 6.4294
+      vertex 31.3494 0 6.4294
     endloop
   endfacet
   facet normal 0.195087 0 -0.980786
@@ -2687,20 +2687,6 @@ solid OpenSCAD_Model
       vertex 29.2021 10.7979 48
     endloop
   endfacet
-  facet normal -0.195072 -0.980789 0
-    outer loop
-      vertex 28 13.7 42
-      vertex 28.6506 13.5706 48
-      vertex 28 13.7 48
-    endloop
-  endfacet
-  facet normal -0.195072 -0.980789 -0
-    outer loop
-      vertex 28.6506 13.5706 48
-      vertex 28 13.7 42
-      vertex 28.6506 13.5706 42
-    endloop
-  endfacet
   facet normal 0.83147 0.55557 0
     outer loop
       vertex 26.7979 10.7979 48
@@ -2727,6 +2713,20 @@ solid OpenSCAD_Model
       vertex 26.3 12 42
       vertex 26.4294 11.3494 48
       vertex 26.4294 11.3494 42
+    endloop
+  endfacet
+  facet normal -0.195072 -0.980789 0
+    outer loop
+      vertex 28 13.7 42
+      vertex 28.6506 13.5706 48
+      vertex 28 13.7 48
+    endloop
+  endfacet
+  facet normal -0.195072 -0.980789 -0
+    outer loop
+      vertex 28.6506 13.5706 48
+      vertex 28 13.7 42
+      vertex 28.6506 13.5706 42
     endloop
   endfacet
   facet normal 0.980789 -0.195072 0
