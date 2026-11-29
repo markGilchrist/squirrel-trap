@@ -1,50 +1,48 @@
-// Clockwork self-resetting squirrel trap, printable TEST RIG v2 (millimetres).
+// Clockwork self-resetting squirrel trap, printable TEST RIG v7 (millimetres).
 // Render one part with  -D 'part="name"'  (list at the bottom) or run export_stls.sh.
-// Axes: x along the tunnel (entrance at +x), y up, z across. Gear train sits on the +z side.
+// Axes: x along the tunnel (entrance at +x), y up, z across. The clockwork sits OUTSIDE the +z wall.
 // Positions follow the web model (cm x 10).
 
 part      = "assembly";
 $fn       = 48;
 
 // ---- test-rig switch --------------------------------------------------------------------------------
-TEST      = true;     // true: light gravity-drop bar, stops 25 mm above the floor (cam base circle).
-                      // false: bar drops to 2 mm above the floor (do NOT print or run this until the test rig works).
+TEST      = true;     // true: light rubber-band hammer that stops 25 mm above the floor.
+                      // false: reserved for a later full-strength build (do NOT use yet)
 
 // ---- gears -------------------------------------------------------------------------------------------
 M = 1.5;  PA = 20;  BL = 0.25;  BORE = 4.4;  SBORE = 6.4;  ABORE = 8.4;  GT = 6;
 
-// ---- timeline (s). Floor tilts first, then the bar lifts; this lets the treadle spring back and re-arm
-//      the sear before the bar comes up (the carcass falls through the open floor as the bar lifts). ----
+// ---- timeline (s). The floor tilts first, then the arms are wound back up by gears. ----
 CYC = 100;  T_DWELL = 60;  T_TILT = 4;  T_LIFT = 20;  T_HOLD = 4;  T_RET = 6;
 RATE = 360/CYC;
 tt0 = T_DWELL;  tt1 = tt0+T_TILT;  tl0 = tt1;  tl1 = tl0+T_LIFT;  th1 = tl1+T_HOLD;  th2 = th1+T_RET;
 
-// ---- layout ------------------------------------------------------------------------------------------
-CAM = [-105, 230];
-HINGE_X = -150;  IW = 90;  TAB = [45, 3];  LR = 303;  ROLL_R = 6;
-// ---- spring-loaded hinged hammer: hinge at floor level, arm stands up when open, swings down 90 deg onto the floor ----
+// ---- hammer: hinge at the rear, behind the bait. The arms stand up when cocked and fall FORWARD onto the floor ----
+X_H = -138;  Y_H = 12;  L_ARM = 52;
 Y_C   = TEST ? 25 : 4;                 // bar underside when closed (mm above the floor)
-X_H = -40;  Y_H = 12;                  // hinge (shaft through the side walls), mid-tunnel, forward of the bait
-L_ARM = 52;  RC = 50;                  // arm length (bar lands at x about -89, 45 mm behind a nose at the bait), crank radius
-BARY_C = Y_C + 4;                      // bar centre when closed
+BARY_C = Y_C + 4;
 PHI_C = acos((BARY_C - Y_H)/L_ARM);    // arm angle from vertical when closed (0 = standing up)
-DELTA = TEST ? 90 - PHI_C : 3;          // crank offset from the arm; puts the crank pin at hinge height when closed (FULL setting is a placeholder, see README)
-PIN_C = Y_H + RC*cos(PHI_C+DELTA);  PIN_O = Y_H + RC*cos(DELTA);
-PINX_C = X_H - RC*sin(PHI_C+DELTA); PINX_O = X_H - RC*sin(DELTA);
-H     = PIN_O - PIN_C;                 // cam lift = crank pin travel
-R0  = 40;                              // kill-cam base radius
+
+// ---- re-arm gear chain: sector gear on the hinge shaft -> idler -> driver gear on the cam shaft ----
+T_S = 40;  T_I = 30;  T_D = 40;  BETA = 69;       // teeth; both centre lines run at 69 deg
+P_I = [X_H + (T_S+T_I)*M/2*cos(BETA), Y_H + (T_S+T_I)*M/2*sin(BETA)];
+CAM = [P_I[0] + (T_I+T_D)*M/2*cos(BETA), P_I[1] + (T_I+T_D)*M/2*sin(BETA)];     // cam shaft = driver gear centre
+ZG = 55;                               // z of the bottom of the re-arm gear layer (plate A is z 51..54)
+ZSH = 33;                              // the rest of the gear train sits this much further out than in v5
+S_TEETH = [7:16];                      // sector gear teeth (local 63..144 deg)
+D_TEETH = [34,35,36,37,38,39,0,1,2];   // driver gear teeth (local -54..18 deg): 9 teeth = 72 deg
+PAWL_P = [-94, 39];  PAWL_TAIL = 30;   // ratchet pawl pivot and tail length
+LR = 175;  ROLL_R = 6;  HINGE_X = -150;  IW = 90;  TAB = [45, 3];
+
 function smooth(u) = u<=0 ? 0 : (u>=1 ? 1 : 0.5-0.5*cos(180*u));
-function barRise(t) = t<0 ? 1 : (t<0.1 ? 1-pow(t/0.1,2) : (t<tl0 ? 0 : (t<tl1 ? smooth((t-tl0)/T_LIFT) : 1)));   // 1 = open, 0 = closed
-function rollerR(t) = 276 + H*barRise(t);                                    // lift-plate roller axle height
-function pinY(t)    = PIN_C + H*barRise(t);                                  // crank pin height
-function armPhi(t)  = acos(min(1,(pinY(t)-Y_H)/RC)) - DELTA;                // arm angle from vertical
+function barRise(t) = t<0 ? 1 : (t<0.1 ? 1-pow(t/0.1,2) : (t<tl0 ? 0 : (t<tl1 ? (t-tl0)/T_LIFT : 1)));   // 1 = arms up (cocked); the lift is at constant speed
+function armPhi(t)  = PHI_C*(1-barRise(t));                                   // arm angle from vertical (deg)
 function floorAng(t) = t<tt0 ? 0 : (t<tt1 ? 40*smooth((t-tt0)/T_TILT) : (t<th1 ? 40 : (t<th2 ? 40*(1-smooth((t-th1)/T_RET)) : 0)));
 function plateX(s,h,th) = HINGE_X + s*cos(th) + h*sin(th);
 function plateY(s,h,th) = -s*sin(th) + h*cos(th);
 function rollerY(t)  = plateY(TAB[0],TAB[1],floorAng(t)) + sqrt(LR*LR - pow(plateX(TAB[0],TAB[1],floorAng(t))-CAM[0],2));
 function camR1(t)    = rollerY(t) - CAM[1] - ROLL_R;                        // floor cam (follower on top)
-function camR2(t)    = R0 + H*(t<tl0 ? 0 : (t<tl1 ? smooth((t-tl0)/T_LIFT) :   // kill cam (follower on top, lifts the bar)
-                       (t<tl1+2 ? 1 : (t<tl1+6 ? 1-smooth((t-tl1-2)/4) : 0))));
 
 // ---- involute spur gear ---------------------------------------------------------------------------------
 function inv(a) = tan(a) - a*PI/180;
@@ -71,6 +69,7 @@ module compound(Ts, Tb, bore=BORE, sleeve=10) {          // small gear at z 0, b
 }
 function meshoff(TA,offA,TB,phi) = phi+180-(180-TA*(phi-offA))/TB;
 function meshpos(p,TA,TB,phi) = [p[0]+(TA+TB)*M/2*cos(phi), p[1]+(TA+TB)*M/2*sin(phi)];
+DPHI = let(rS=-armPhi(74), rI=meshoff(T_S,rS,T_I,BETA), rD=meshoff(T_I,rI,T_D,BETA)) (((rD-RATE*74)%9)+13.5)%9-4.5;   // driver phase so its first tooth meets the idler
 P_GD = meshpos(CAM,15,90,15);   P_P1 = meshpos(CAM,72,18,150);
 P_P2 = meshpos(P_P1,60,15,60);  P_P3 = meshpos(P_P2,60,12,0);
 OFF_GD = meshoff(15,0,90,15);   OFF_P1 = meshoff(72,0,18,150);
@@ -142,64 +141,107 @@ module p_cord_spool() {                          // outside the front plate; cor
 module grub(h) {                                  // M3 grub-screw hole with nut trap, along +y from the axis
   rotate([-90,0,0]) { cylinder(d=3.2,h=20,$fn=16); translate([0,0,6]) cylinder(d=6.4,h=2.6,$fn=6); }
 }
-module cam_profile(which) {                       // pitch curve (roller centre path), then offset inward by the roller radius. 1 = floor cam, 2 = kill cam; both followers ride on top
-  offset(delta=-ROLL_R) polygon([for (k=[0:239]) let(th=k*1.5, a=90-th, r=(which==1?camR1(th/RATE):camR2(th/RATE))+ROLL_R) [r*cos(a), r*sin(a)]]);
+module cam_profile() {                            // floor cam: pitch curve (roller centre path), then offset inward by the roller radius; the follower rides on top
+  offset(delta=-ROLL_R) polygon([for (k=[0:239]) let(th=k*1.5, a=90-th, r=camR1(th/RATE)+ROLL_R) [r*cos(a), r*sin(a)]]);
 }
-module p_cam_kill()  difference() { union() { linear_extrude(10) cam_profile(2); cylinder(d=16,h=20); } translate([0,0,-1]) cylinder(d=SBORE,h=24); translate([0,0,16]) grub(0); }
-module p_cam_floor() difference() { union() { linear_extrude(10) cam_profile(1);  cylinder(d=16,h=18); } translate([0,0,-1]) cylinder(d=SBORE,h=22); translate([0,0,14]) grub(0); }
-module p_stop_disc() {                            // notch at the bottom (270 deg) when the cam shaft is parked
+module p_cam_floor() difference() { union() { linear_extrude(10) cam_profile();  cylinder(d=16,h=10); } translate([0,0,-1]) cylinder(d=SBORE,h=12); translate([0,0,5]) grub(0); }
+module p_stop_disc() {                            // notch at the TOP (90 deg) when the cam shaft is parked; the stop plunger drops into it
   difference() {
     union() {
-      linear_extrude(6) polygon([for (a=[0:3:357]) let(dd=abs(a-270), r=dd<7?23:(dd<11?23+(dd-7)*7/4:30)) [r*cos(a), r*sin(a)]]);
-      cylinder(d=16,h=14);
+      linear_extrude(6) polygon([for (a=[0:3:357]) let(dd=abs(a-90), r=dd<7?23:(dd<11?23+(dd-7)*7/4:30)) [r*cos(a), r*sin(a)]]);
+      cylinder(d=16,h=6);
     }
-    translate([0,0,-1]) cylinder(d=SBORE,h=18);
-    translate([0,0,10]) grub(0);
+    translate([0,0,-1]) cylinder(d=SBORE,h=8);
+    translate([0,0,3]) grub(0);
   }
 }
-// stop lever: pivots on an M4 bolt through the mid plate at (-140,196); tooth sits in the disc notch from below
-module lever2d() difference() {
-  union() {
-    hull() { circle(r=8); translate([-20,-3]) circle(r=4); }
-    hull() { circle(r=8); translate([30,-8]) square([12,8]); }
-  }
-  circle(d=4.4,$fn=24);  translate([20,-4]) circle(d=3.4,$fn=16);  translate([-20,-3]) circle(d=3.2,$fn=16);
+// stop plunger: slides in the guide above the disc. Origin = bottom tip. Lug carries the loose rod B (hung from it by an M3 nut).
+PL_H = 78;  LUG_X = 41.4;  LUG_Y = 9;
+module p_plunger() difference() {
+  linear_extrude(6) union() { translate([-4,0]) square([8,PL_H]); translate([0,LUG_Y]) hull() { translate([0,0]) square([6,8]); translate([LUG_X,4]) circle(r=5); } }
+  translate([LUG_X,LUG_Y-4,3]) rotate([-90,0,0]) cylinder(d=3.4,h=20,$fn=16);
 }
-module p_stop_lever() {                           // lever plane z 6..12, tooth finger z 0..6 (prints on its back)
-  translate([0,0,6]) linear_extrude(6) lever2d();
-  linear_extrude(6) polygon([[30,-1],[40,-1],[36,11],[33,11]]);
+module p_plunger_guide() difference() {                 // 6 mm blocks either side of an 8.6 mm slot, screws to plate C
+  translate([-14,0,0]) cube([28,40,6]);
+  translate([-4.3,-1,-1]) cube([8.6,42,8]);
+  for (x=[-10,10]) for (y=[6,34]) translate([x,y,-1]) cylinder(d=3.4,h=8,$fn=16);
 }
-// sear pawl: hangs from an M4 bolt in the bracket; finger hooks over the lug on the yoke
-// sear pawl: hangs from an M4 bolt (x -150). Its tooth sits under the foot of lift plate A and holds the bar open.
-// Rod from the treadle pulls the right arm down; the tooth swings left and drops away.
-SEAR_X = -150;  SEAR_Y = 120.5 + H;                  // pivot position (tooth top is 10 mm below the pivot)
-module sear2d() difference() {
-  union() {
-    translate([-4,-17.5]) square([8,17.5]);            // stem
-    translate([-5,-17.5]) square([7,7.5]);             // tooth, x -155..-148
-    hull() { circle(r=8); translate([28,0]) circle(r=5); }   // right arm
-  }
-  circle(d=4.4,$fn=24);  translate([19,0]) circle(d=3.4,$fn=16);       // pivot, rod hole (x -131)
-}
-module p_sear() { linear_extrude(5) sear2d(); translate([-5,-17.5,0]) cube([7,7.5,24]); }   // finger reaches z -5 to meet the foot
-module p_sear_bracket() {
-  PY = SEAR_Y - 100;
+// ---- re-arm gears (sector gear on the hinge shaft, idler, driver gear on the cam shaft) ----------------------------------
+module gear_part2d(T, idx, bore=BORE) {                 // gear with only the listed teeth; the rest is a toothless rim that clears the mating gear's tips
+  rp = M*T/2;
   difference() {
-    union() {
-      cube([20,3,27]);                                                       // base x 0..20 (world -156..-136), z 0..27
-      for (z=[7,17]) translate([0,0,z]) { hull() { cube([20,3,3]); translate([6,PY,0]) cylinder(d=18,h=3); }
-                                           hull() { translate([6,PY,0]) cylinder(d=10,h=3); translate([31,PY-8,0]) cylinder(d=14,h=3); } }
-    }
-    translate([6,PY,-1]) cylinder(d=4.4,h=40,$fn=24);                        // sear pivot
-    translate([31,PY-8,-1]) cylinder(d=4.4,h=40,$fn=24);                     // safety pin (world x -125), M4 x 70 from the back plate
-    for (x=[6,14]) for (z=[3.5,23.5]) translate([x,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=6,$fn=16);
+    union() { circle(r=rp-2.5*M, $fn=96); for (i=idx) rotate(i*360/T) polygon(tooth(T)); }
+    circle(d=bore, $fn=32);
   }
 }
+module ratchet_ring2d(a0, a1, n, r0=33, r1=36.5, ri=24) {   // sawtooth sector on the sector gear; steep faces catch the pawl as the arms try to fall
+  p = (a1-a0)/n;
+  polygon(concat([for (k=[0:n-1]) each [[r1*cos(a0+k*p), r1*sin(a0+k*p)], [r0*cos(a0+(k+1)*p), r0*sin(a0+(k+1)*p)]]],
+                 [for (a=[a1:-6:a0]) [ri*cos(a), ri*sin(a)]]));
+}
+module p_gear_sector() difference() {                   // z 0..6 gear, 6..10 ratchet ring, 6..16 hub. Fixed to the 6 mm hinge shaft with a grub screw.
+  union() {
+    linear_extrude(GT) gear_part2d(T_S, S_TEETH, SBORE);
+    translate([0,0,GT]) linear_extrude(4) ratchet_ring2d(20, 92, 12);
+    cylinder(d=18, h=12);
+  }
+  translate([0,0,-1]) cylinder(d=SBORE, h=14, $fn=32);
+  translate([0,0,3]) grub(0);
+}
+module p_gear_idler() compound_plain();
+module compound_plain() gear(T_I, BORE);
+module p_gear_driver() difference() {                   // z 0..6 gear, hub to 12. Fixed to the cam shaft with a grub screw.
+  union() { linear_extrude(GT) gear_part2d(T_D, D_TEETH, SBORE); cylinder(d=16, h=12); }
+  translate([0,0,-1]) cylinder(d=SBORE, h=14, $fn=32);
+  translate([0,0,8]) grub(0);
+}
+// ratchet pawl: pivots on an M4 bolt through plates A and B at PAWL_P. The tip rests on the ratchet ring. The tail has a vertical hole for loose rod A.
+PAWL_TIP = [-138 + 34.5*cos(26) - PAWL_P[0], 12 + 34.5*sin(26) - PAWL_P[1]];
+module p_pawl() difference() {
+  linear_extrude(4) difference() {
+    union() {
+      hull() { circle(r=5); translate(PAWL_TIP) circle(r=1.6,$fn=16); }
+      hull() { circle(r=5); translate([PAWL_TAIL,0]) circle(r=4); }
+    }
+    circle(d=4.4,$fn=24);
+  }
+  translate([PAWL_TAIL,-10,2]) rotate([-90,0,0]) cylinder(d=3.4,h=20,$fn=16);
+}
+// ---- trigger rocker: pivots on a 4 mm axle through two lugs under the floor. The treadle pin presses the short arm down; the long arm pushes the two loose rods up. ----
+ROCK_PIV = [32,-25.5];                                  // floor-local x, y
+module p_rocker() difference() {                        // local frame = floor frame; plate y -27..-24 (hangs 19 mm under the floor so its long arm can rise 15 mm without touching it), x 14..95, z 17..126 plus a tab to z 142 for rod A
+  union() {
+    translate([14,-27,17]) cube([81,3,109]);
+    translate([60,-27,125]) cube([30,3,17]);
+    for (z=[50,94]) translate([ROCK_PIV[0]-4,-32.5,z]) cube([8,8.5,8]);   // pivot ears
+  }
+  for (z=[49,93]) translate([ROCK_PIV[0],ROCK_PIV[1],z]) cylinder(d=4.4,h=10,$fn=20);
+}
+// ---- plates ---------------------------------------------------------------------------------------------------------------
+module plate_hull() translate([-215,-3]) square([270,288]);
+ROD_HOLES = [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
+WALL_SCR = [[-135,25],[-135,80],[-75,25],[-75,80],[-15,25],[-15,80]];
+module plate_holes(kind) {
+  translate(CAM) circle(d=SBORE);
+  if (kind!="D") { translate([X_H,Y_H]) circle(d=SBORE); translate(P_I) circle(d=BORE); translate(PAWL_P) circle(d=4.4); }
+  if (kind!="A") { translate(P_P1) circle(d=BORE); translate(P_P2) circle(d=BORE); translate(P_P3) circle(d=BORE); translate(ANCH) circle(d=BORE); translate(P_GD) circle(d=ABORE+0.4); }
+  if (kind=="A") for (p=WALL_SCR) translate(p) circle(d=3.4,$fn=16);
+  if (kind=="B") translate([PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13]) circle(d=4.4,$fn=24);          // safety pin
+  for (p=ROD_HOLES) translate(p) circle(d=6.4,$fn=24);
+}
+module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) intersection() { plate_hull(); if (kind=="D") translate([-215,45]) square([270,250]); }  plate_holes(kind); } }
+module plate_c2d() difference() {                       // bracket on the outside of the -z wall: holds the cam shaft end, stop disc and plunger guide
+  hull() { translate([-150,20]) square([100,70]); translate(CAM) circle(r=25); translate([CAM[0]-18,CAM[1]+60]) square([36,45]); }
+  translate(CAM) circle(d=SBORE);
+  for (p=[[-135,40],[-135,80],[-70,40],[-70,80]]) translate(p) circle(d=3.4,$fn=16);
+  for (x=[-10,10]) for (y=[6,34]) translate([CAM[0]+x,CAM[1]+58+y]) circle(d=3.4,$fn=16);
+}
+module p_plate_c() linear_extrude(3) plate_c2d();
 
 // ---- tunnel --------------------------------------------------------------------------------------------------
 ROOF_X_REAR = [-148,-124,-100];  ROOF_X_MID = [-50,-15];  ROOF_X_FRONT = [40,90,140];
 module wall_profile() translate([-156,2]) square([306,92]);               // y 2 .. 94, roof sits on top
-module p_wall_a(slot=false) {
+module p_wall_a(plus=false) {            // plus: the +z wall (plate A on its outer face); otherwise the -z wall (plate C on its outer face)
   difference() {
     linear_extrude(6) intersection() { wall_profile(); translate([-156,-20]) square([171,140]); }
     translate([-3,0,3]) cube([18,200,4]);                                 // lap rebate (top half)
@@ -207,12 +249,10 @@ module p_wall_a(slot=false) {
     for (y=[38,62,86]) translate([-153,y,-1]) cylinder(d=3.4,h=8,$fn=16);                       // M3 x 16 into the rear wall's end face
     for (x=ROOF_X_REAR) translate([x,94.01,3]) rotate([90,0,0]) cylinder(d=2.6,h=12,$fn=12);   // roof screw pilots
     translate([X_H,Y_H,-1]) cylinder(d=6.4,h=8,$fn=24);                                              // hinge shaft (6 mm rod)
-    for (x=[-118,-106]) for (zz=[-0.01,6.01]) translate([x,9,zz]) cylinder(d=2.6,h=8,center=true,$fn=12);   // band-post pilots, either face
+    for (p=[[-56,9],[-44,9],[-110,13],[-98,13]]) for (zz=[-0.01,6.01]) translate([p[0],p[1],zz]) cylinder(d=2.6,h=8,center=true,$fn=12);   // band-post and arm-stop pilots, either face
     for (x=ROOF_X_MID) translate([x,94.01,3]) rotate([90,0,0]) cylinder(d=2.6,h=12,$fn=12);
-    if (slot) {
-      translate([-150,17,-1]) cube([20,14,8]);                                                     // bait drawer slot
-      for (y=[11,37]) translate([-140,y,6.01]) cylinder(d=2.6,h=8,center=true,$fn=12);            // guide screw pilots
-    }
+    if (plus) for (p=WALL_SCR) translate([p[0],p[1],6.01]) cylinder(d=2.6,h=8,center=true,$fn=12);              // plate A screw pilots, outer face
+    else for (p=[[-135,40],[-135,80],[-70,40],[-70,80]]) translate([p[0],p[1],-0.01]) cylinder(d=2.6,h=8,center=true,$fn=12);   // plate C pilots, outer face
   }
   translate([-150,0,0]) difference() { cylinder(d=12,h=6); translate([0,0,-1]) cylinder(d=BORE,h=8,$fn=32); }   // hinge lug
 }
@@ -236,10 +276,6 @@ module p_roof_rear() difference() {                                         // w
   cube([86,6,102]);
   for (x=ROOF_X_REAR) for (z=[3,99]) translate([x+156,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);
   for (z=[51,81]) translate([3,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);   // M3 x 16 down into the rear wall's top edge (world z 0, 30)
-  translate([-131+156,-1,51-26]) rotate([-90,0,0]) cylinder(d=7,h=8,$fn=24);          // sear rod
-  translate([-120+156,-1,51+30]) rotate([-90,0,0]) cylinder(d=7,h=8,$fn=24);          // stop-lever rod
-  for (z=[-32.5,32.5]) translate([42,-1,51+z-3.5]) cube([16,8,7]);                                // link straps (world x -114..-98)
-  for (x=[-150,-142]) for (z=[-36.5,-16.5]) translate([x+156,-1,51+z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);   // sear bracket
 }
 module p_roof_mid() difference() {                                          // world x -70..26
   cube([96,6,102]);
@@ -251,43 +287,45 @@ module p_roof_front() difference() {
 }
 
 // ---- floor with in-place living-hinge treadle ----------------------------------------------------------------
-// local frame: x from the hinge, y up (top surface y=0, plate y -5..0), z 0..152 (world z = local - 76)
+// local frame: x from the hinge, y up (top surface y=0, plate y -5..0), z 14..126 (world z = local - 76 = -62..50)
+ZLAP = [24,50,76,102,122];
 module p_floor_a() {
   difference() {
     union() {
-      translate([0,-5,0]) cube([150,5,152]);
+      translate([0,-5,14]) cube([150,5,112]);
       for (z=[36,69,102]) translate([0,0,z]) cylinder(d=10,h=14,$fn=32);                      // hinge knuckles
-      translate([39,-5,-31]) cube([12,5,32]);                                                  // outboard wing for the hanger
-      translate([39,0,-31]) cube([12,12,9]);                                                   // hanger lug
+      translate([39,-5,2]) cube([12,17,12]);                                                   // hanger clevis block (world z -74..-62); the hanger strap sits on its outer face
+      translate([39,-5,2]) cube([12,2,14]);                                                    // bridge under the floor edge
+      for (z=[43,103]) translate([ROCK_PIV[0]-4,-30.5,z]) cube([8,25.6,6]);                     // rocker pivot lugs
     }
-    translate([0,0,-1]) cylinder(d=BORE,h=154,$fn=24);                                         // hinge pin
+    translate([0,0,13]) cylinder(d=BORE,h=114,$fn=24);                                         // hinge pin
     for (z=[24,120]) translate([-1,-6,z]) cube([9,12,8]);                                      // clearance for the wall lugs
     translate([12,-6,40]) cube([56,6,72]);                                                     // treadle window
-    translate([45,3,-32]) cylinder(d=4.4,h=12,$fn=20);                                         // strap pin, z -32..-20
-    translate([38,-6,-28.2]) cube([14,20,3.4]);                                                // 3 mm strap slot, centre z -26.5
-    translate([140,-6,-1]) cube([11,3.5,154]);                                                 // lap (bottom)
-    for (z=[10,40,76,112,142]) translate([145,-1,z]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);   // M3 x 12 lap screws (heads on top)
+    translate([45,3,1]) cylinder(d=4.4,h=14,$fn=20);                                           // hanger pin (M4, through the hanger strap and the clevis block)
+    translate([84,-6,13]) cube([14,7,12]);                                                     // slot for loose rod B (world z -57)
+    for (z=[43,103]) translate([ROCK_PIV[0],ROCK_PIV[1],z-1]) cylinder(d=4.4,h=8,$fn=20);      // rocker axle
+    translate([140,-6,13]) cube([11,3.5,114]);                                                 // lap (bottom)
+    for (z=ZLAP) translate([145,-1,z]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);            // M3 x 12 lap screws (heads on top)
   }
-  // treadle, printed in place inside the window, 1.2 mm living hinge at its front edge
-  difference() {
-    union() { translate([14,-3.5,42]) cube([50,3.5,68]); translate([64,-1.2,42]) cube([4,1.2,68]); }
-    translate([19,1,50]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);                          // sear rod (M3)
-    translate([30,1,106]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);                         // stop-lever rod (M3)
+  // treadle, printed in place inside the window, 1.2 mm living hinge at its front edge; the pin underneath presses the rocker
+  union() {
+    translate([14,-3.5,42]) cube([50,3.5,68]); translate([64,-1.2,42]) cube([4,1.2,68]);
+    translate([17,-24,76]) rotate([-90,0,0]) cylinder(d=6,h=20.6,$fn=24);
   }
 }
 module p_floor_b() {
   difference() {
     union() {
-      translate([0,-5,0]) cube([160,5,152]);
-      for (z=[10,40,76,112,142]) translate([2,-9,z-6]) cube([12,4,12]);                       // nut bosses under the lap
+      translate([0,-5,14]) cube([160,5,112]);
+      for (z=ZLAP) translate([2,-9,z-6]) cube([12,4,12]);                                      // nut bosses under the lap
     }
-    translate([-1,-2.5,-1]) cube([11,4,154]);
-    for (z=[10,40,76,112,142]) { translate([5,-10,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);
-                                 translate([5,-9.01,z]) rotate([-90,0,0]) cylinder(d=6.4,h=2.8,$fn=6); }   // hex nut trap in each boss
+    translate([-1,-2.5,13]) cube([11,4,114]);
+    for (z=ZLAP) { translate([5,-10,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);
+                   translate([5,-9.01,z]) rotate([-90,0,0]) cylinder(d=6.4,h=2.8,$fn=6); }   // hex nut trap in each boss
   }
 }
 
-// ---- hammer, lift assembly and links -------------------------------------------------------------------------------------
+// ---- hammer arms, bar, band posts / arm stops -------------------------------------------------------------------------------------
 // The hammer arms and cranks are fixed to a 6 mm shaft that runs through the side walls at (-20, 12). The kill cam lifts a roller; two lift
 // plates, a frame and two link straps raise the crank pins, which swings the arms up to the cocked (standing) position. The sear holds the frame up.
 LP_W = 30;
@@ -298,170 +336,113 @@ module p_hammer_arm() difference() {                                            
   translate([0,L_ARM,-1]) cylinder(d=4.2,h=8,$fn=20);                             // 4 mm bar rod
   translate([0,40,-1]) cylinder(d=3.4,h=8,$fn=16);                                // rubber-band hole (TEST)
 }
-module p_hammer_crank() difference() {                                            // plate z 0..5, hub boss z -6..0
-  union() { linear_extrude(5) hull() { circle(d=18); rotate(DELTA) translate([0,RC]) circle(d=10); }  translate([0,0,-6]) cylinder(d=18,h=6); }
-  translate([0,0,-7]) cylinder(d=SBORE,h=14);
-  translate([0,0,-3]) grub(0);
-  rotate(DELTA) translate([0,RC,-1]) cylinder(d=4.2,h=8,$fn=20);                  // crank pin (M4)
-}
-module p_hammer_bar() difference() { cube([8,8,76]); translate([4,4,-1]) cylinder(d=4.4,h=78,$fn=20); }   // slides on a 4 mm rod through both arm tips
+module p_hammer_bar() difference() { cube([8,8,68]); translate([4,4,-1]) cylinder(d=4.4,h=70,$fn=20); }   // slides on a 4 mm rod through both arm tips
 module p_band_post() difference() {                                               // screws to the inside of a side wall; peg points toward the tunnel centre
   union() { translate([-8,-7,0]) cube([16,14,4]); cylinder(d=6,h=14,$fn=24); translate([0,0,10]) cylinder(d=10,h=4,$fn=24); }
   for (x=[-6,6]) translate([x,0,-1]) cylinder(d=3.4,h=6,$fn=16);
 }
-module p_link() {                                                                 // strap + foot with the crank-pin slot. Origin = (x -106, frame underside)
-  D = PIN_C - 106;  XO = PINX_O + 106 + 2;  XC = PINX_C + 106 - 2;
-  linear_extrude(3) difference() {
-    union() { translate([-6,D-6.2]) square([12,11.2-D]); translate([-6,D-6.2]) square([XO+6+2,14.4]); }
-    translate([XC,D-2.2]) square([XO-XC,6.4]);                                    // slot; the pin rests on its lower edge and is lifted by it
-    for (x=[-3,3]) translate([x,2.5]) circle(d=3.4,$fn=16);                       // M3 into the frame's end face
-  }
-}
-module p_lift_plate(foot=false) difference() {
-  linear_extrude(5) lift_plate2d(foot);
-  for (x=[-3,9]) translate([x,-166,2.5]) rotate([-90,0,0]) cylinder(d=2.6,h=12,$fn=12);   // screw pilots from the frame (world x -108, -96)
-}
-module lift_plate2d(foot) difference() {                                          // origin = roller axle
-  union() {
-    translate([-LP_W/2,-165]) square([LP_W,173]);
-    if (foot) polygon([[-LP_W/2,-165],[-47,-165],[-47,-163],[-43,-159],[-LP_W/2,-159]]);   // foot reaching back over the sear tooth; chamfer on its top tip
-  }
-  circle(d=4.4,$fn=24);                                                           // roller axle (M4)
-  translate([-9,-(46+H)-9]) square([18,(46+H)-46+18]);                            // slot (18 wide, clears the 16 mm cam hub) for the cam shaft as the plate rises
-}
-module p_lift_frame() difference() {                                              // world x -114..-74, z -31..31
-  cube([40,5,62]);
-  for (x=[6,18]) for (z=[23.5,38.5]) translate([x,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);   // plate screws (M3 x 16)
-  for (x=[5,11]) { translate([x,2.5,-1]) rotate([0,0,0]) cylinder(d=2.6,h=12,$fn=12);                    // link-strap screws into each end face
-                    translate([x,2.5,51.01]) cylinder(d=2.6,h=12,$fn=12); }
-}
 module p_roller() difference() { cylinder(r=ROLL_R,h=9); translate([0,0,-1]) cylinder(d=4.4,h=11,$fn=20); }
 // ---- brackets, mount, bait ----------------------------------------------------------------------------------------
-module p_foot_back()  difference() {                                                         // plate z -82..-79 ; slab over roof
-  union() { cube([36,6,39]); translate([0,0,0]) cube([36,30,6]); }                           // z 0..39 (world -79..-40); tab z 0..6, y 0..30
-  for (x=[8,32]) translate([x,-1,31]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);          // roof screws (M3x20 into wall tops)
-  for (x=[8,28]) for (y=[12,24]) translate([x,y,-1]) cylinder(d=3.4,h=8,$fn=16);             // plate screws
-}
-module p_foot_front() difference() {                                                         // plate z 88..91 ; slab z 40..88
-  union() { cube([36,6,48]); translate([0,0,42]) cube([36,30,6]); }
-  for (x=[8,32]) translate([x,-1,8]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);
-  for (x=[8,28]) for (y=[12,24]) translate([x,y,41]) cylinder(d=3.4,h=8,$fn=16);
-}
-module p_mount_plate() difference() {                                                        // 6 mm, bolts to the rear wall; 160 wide x 130 tall
-  cube([6,130,160]);
-  for (y=[70,110]) for (z=[50,110]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=4.4,h=8,$fn=20);   // world y 30,70; z -30,30
-  for (z=[18,142]) translate([-1,15,z-4]) cube([8,100,8]);                                    // strap slots
-  for (y=[10,120]) for (z=[8,152]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=5,h=8,$fn=20);
-}
-// bait drawer: slides through the +z wall so the bait can be changed without reaching into the tunnel
-module p_bait_drawer() difference() {
-  union() { cube([18,8,140]); translate([9,8,128]) cylinder(d=14,h=12,$fn=32); }               // tray + finger knob
-  translate([2,4,4]) cube([14,5,34]);                                                          // bait well at the inner end
-}
-module p_bait_guide() difference() {                                                           // screws to the outside of the +z wall
-  union() {
-    cube([24,32,4]);                                                                           // flange
-    translate([0,9,4]) cube([24,3,36]);                                                        // channel floor
-    for (x=[0,22]) translate([x,9,4]) cube([2,14,36]);                                         // channel sides, open top
-  }
-  translate([2,9,-1]) cube([20,14,6]);                                                         // opening through the flange
-  for (y=[3,29]) translate([12,y,-1]) cylinder(d=3.4,h=6,$fn=16);
+module p_mount_plate() difference() {                                                        // 6 mm, bolts to the rear wall; 102 wide x 130 tall
+  cube([6,130,102]);
+  for (y=[70,110]) for (z=[21,81]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=4.4,h=8,$fn=20);   // world y 30,70; z -30,30
+  for (y=[10,120]) for (z=[8,94]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=5,h=8,$fn=20);
 }
 module p_safety_tag() difference() {                                                           // red flag that sits under the bolt head
   union() { linear_extrude(3) hull() { circle(d=12); translate([34,0]) circle(d=22); } }
   translate([0,0,-1]) cylinder(d=4.6,h=6,$fn=24);
 }
-// ---- frame plates ------------------------------------------------------------------------------------------------------
-module plate_outline() { translate([-220,100]) square([270,285]); }
-module plate_holes(kind) {
-  translate(CAM) circle(d=SBORE);
-  if (kind=="front") translate(P_GD) circle(d=ABORE+0.4); if (kind=="mid") translate(P_GD) circle(d=ABORE+0.4);
-  if (kind!="back") { translate(P_P1) circle(d=BORE); translate(P_P2) circle(d=BORE); translate(P_P3) circle(d=BORE); translate(ANCH) circle(d=BORE); }
-  if (kind=="mid") { translate([-140,196]) circle(d=4.4); translate([-160,170]) circle(d=3.4); }    // stop-lever pivot, band post
-  if (kind!="mid") for (x=[-148,-128]) for (y=[112,124]) translate([x,y]) circle(d=3.4,$fn=16);    // foot screws
-  if (kind=="back") translate([-125,SEAR_Y-8]) circle(d=4.4,$fn=24);                              // safety pin
-  for (p=[[-210,108],[40,108],[-210,375],[40,375],[-85,375]]) translate(p) circle(d=6.4,$fn=24);   // M6 spacer rods
-}
-module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) plate_outline(); plate_holes(kind); } }
 module hanger2d() hull() { circle(d=12); translate([LR,0]) circle(d=12); }
 module p_hanger2d() difference() { hanger2d(); circle(d=4.4); translate([LR,0]) circle(d=4.4); }
 
 // ---- world-placed groups (used by the assembly and the fit checks) --------------------------------------------------------
 module at(p, z, rz=0) translate([p[0],p[1],z]) rotate([0,0,rz]) children();
-module w_walls()  { for (s=[-1,1]) translate([0,0,s>0?45:-51]) { p_wall_a(slot=(s>0)); p_wall_b(); } }
+module w_walls()  { for (s=[-1,1]) translate([0,0,s>0?45:-51]) { p_wall_a(plus=(s>0)); p_wall_b(); } }
 module w_roof()   { translate([-156,94,-51]) p_roof_rear(); translate([-70,94,-51]) p_roof_mid(); translate([26,94,-51]) p_roof_front(); translate([-156,8,-45]) p_rear_wall(); }
-module w_floor(t=0) translate([HINGE_X,0,-76]) rotate([0,0,-floorAng(t)]) { p_floor_a(); translate([140,0,0]) p_floor_b(); }
+// treadle pin presses the rocker 3.7 mm from the moment of the strike until the floor starts to tilt
+function dipT(t) = (t>=0 && t<61) ? 3.7 : 0;
+function rockA(t) = atan(dipT(t)/(32-17));                                    // rocker angle (deg, short arm down)
+// loose rods: rise of the rocker's long arm above its rest height, measured in the world (the floor tilt carries the rocker away)
+function rockTipY(t,s) = let(la=rockA(t), fa=floorAng(t), xl=32+(s-32)*cos(la)-1.5*sin(la), yl=-25.5+(s-32)*sin(la)+1.5*cos(la)) plateY(xl,yl,fa);
+function riseA(t) = max(0, rockTipY(t,86)+24);
+function riseB(t) = max(0, rockTipY(t,91)+24);
+function pawlAng(t) = asin(min(1, riseA(t)/PAWL_TAIL));
+function plungerUp(t) = let(Th=t<=0?0:RATE*t, eng = (t>=0&&t<0.3) ? 1-smooth(t/0.3) : ((t>=0.3&&Th<352) ? 0 : (Th>=352 ? smooth((Th-352)/8) : 1))) max(7*(1-eng), riseB(t));
+module w_floor(t=0) translate([HINGE_X,0,-76]) rotate([0,0,-floorAng(t)]) {
+  p_floor_a(); translate([140,0,0]) p_floor_b();
+  translate([ROCK_PIV[0],ROCK_PIV[1],0]) rotate([0,0,rockA(t)]) translate([-ROCK_PIV[0],-ROCK_PIV[1],0]) p_rocker();
+  translate([ROCK_PIV[0],ROCK_PIV[1],40]) cylinder(d=4,h=72,$fn=16);          // 4 mm rocker axle
+}
 module w_hammer(t=0) {
-  ph = armPhi(t);
-  translate([X_H,Y_H,0]) rotate([0,0,ph]) {
-    for (m=[0,1]) mirror([0,0,m]) { translate([0,0,38]) p_hammer_arm(); translate([0,0,26]) p_hammer_crank(); }
-    translate([-4,L_ARM-4,-38]) p_hammer_bar();
-    translate([0,0,-56]) cylinder(d=6,h=112,$fn=20);                              // 6 mm shaft
+  translate([X_H,Y_H,0]) rotate([0,0,-armPhi(t)]) {
+    for (m=[0,1]) mirror([0,0,m]) translate([0,0,34]) p_hammer_arm();
+    translate([-4,L_ARM-4,-34]) p_hammer_bar();
     translate([0,L_ARM,-44]) cylinder(d=4,h=88,$fn=16);                           // 4 mm bar rod
-    rotate(DELTA) translate([0,RC,-36]) cylinder(d=4,h=72,$fn=16);                // crank pins
   }
+  translate([X_H,Y_H,-52]) cylinder(d=6,h=124,$fn=20);                            // 6 mm hinge shaft, runs out to plate B
 }
-module w_lift(t=0) {
-  yr = rollerR(t);
-  translate([-105,yr,-10]) p_lift_plate(true);
-  translate([-105,yr,5])  p_lift_plate(false);
-  translate([-114,yr-170,-31]) p_lift_frame();
-  translate([-105,yr,-4.5]) p_roller();
-  translate([-106,yr-170,31]) p_link();
-  mirror([0,0,1]) translate([-106,yr-170,31]) p_link();
+module w_posts() {
+  for (m=[0,1]) mirror([0,0,m]) { translate([-50,9,45]) mirror([0,0,1]) p_band_post(); translate([-104,13,45]) mirror([0,0,1]) p_band_post(); }   // band posts and arm stops
 }
-module w_posts() { for (m=[0,1]) mirror([0,0,m]) translate([-112,9,45]) mirror([0,0,1]) p_band_post(); }
-module w_sear(t=0) {
-  open = (t>0 && t<tt1+1) ? 22 : 0;                       // pulled back by the treadle for most of the cycle
-  translate([SEAR_X,SEAR_Y,-29]) rotate([0,0,-open]) p_sear();
-  translate([-156,100,-40]) p_sear_bracket();
+module w_regear(t=0) {
+  Th = t<=0 ? 0 : RATE*t;  rS = -armPhi(t);
+  translate([X_H,Y_H,ZG]) rotate(rS) p_gear_sector();
+  translate([P_I[0],P_I[1],ZG]) rotate(meshoff(T_S,rS,T_I,BETA)) p_gear_idler();
+  translate([P_I[0],P_I[1],51]) cylinder(d=4,h=19,$fn=16);                        // idler axle
+  translate([CAM[0],CAM[1],ZG]) rotate(Th+DPHI) p_gear_driver();
+  translate([PAWL_P[0],PAWL_P[1],61]) rotate(pawlAng(t)) p_pawl();
+  translate([PAWL_P[0],PAWL_P[1],51]) cylinder(d=4,h=20,$fn=16);                  // pawl pivot bolt
 }
 module w_stop(t=0) {
-  open = (t>0 && t<tt1+1) ? 18 : 0;
-  translate([-140,196,21]) rotate([0,0,-open]) p_stop_lever();
+  Th = t<=0 ? 0 : RATE*t;
+  at(CAM,-60,Th) p_stop_disc();
+  translate([CAM[0],CAM[1]+23+plungerUp(t),-60]) p_plunger();
+  translate([CAM[0],CAM[1]+58,-60]) p_plunger_guide();
+  translate([CAM[0],CAM[1],-72]) cylinder(d=6,h=197,$fn=20);                       // cam shaft (6 mm rod)
 }
-module w_cams(t=0) { Th = t<=0?0:min(360,RATE*t); at(CAM,-5,Th) p_cam_kill(); at(CAM,-100,Th) p_cam_floor(); at(CAM,20,Th) p_stop_disc(); }
+module w_cams(t=0) { Th = t<=0?0:min(360,RATE*t); at(CAM,-73,Th) p_cam_floor(); }
 module w_hangers(t=0) {
   tab = [plateX(TAB[0],TAB[1],floorAng(t)), plateY(TAB[0],TAB[1],floorAng(t))];
   ry = rollerY(t);
-  hull() { translate([CAM[0],ry,-102.5]) cylinder(d=12,h=3,center=true); translate([tab[0],tab[1],-102.5]) cylinder(d=12,h=3,center=true); }
-  translate([CAM[0],ry,-95]) cylinder(r=ROLL_R,h=9,center=true);
+  hull() { translate([CAM[0],ry,-75.5]) cylinder(d=12,h=3,center=true); translate([tab[0],tab[1],-75.5]) cylinder(d=12,h=3,center=true); }   // z -77..-74
+  translate([CAM[0],ry,-68]) cylinder(r=ROLL_R,h=9,center=true);
+  translate([CAM[0],ry,-77]) cylinder(d=4,h=16,$fn=16);                            // roller axle (cantilevered from the strap)
 }
 module w_gears(t=0) {
   Th = t<=0 ? 0 : RATE*t;
-  at(CAM,40,Th) p_pc_Gc();
-  at(P_GD,40,OFF_GD-Th*15/90) p_Gd();
-  at(P_P1,48,OFF_P1-Th*4) p_p1_G1();
-  at(P_P2,56,OFF_P2+Th*16) p_p2_G2();
-  at(P_P3,64,OFF_P3-Th*80) p_p3_esc();
-  at(ANCH,72) p_anchor();
-  at(P_GD,47,OFF_GD-Th*15/90) { p_ratchet(); p_drive_pawl(); }
-  at(P_GD,96,OFF_GD-Th*15/90) p_cord_spool();
+  at(CAM,40+ZSH,Th) p_pc_Gc();
+  at(P_GD,40+ZSH,OFF_GD-Th*15/90) p_Gd();
+  at(P_P1,48+ZSH,OFF_P1-Th*4) p_p1_G1();
+  at(P_P2,56+ZSH,OFF_P2+Th*16) p_p2_G2();
+  at(P_P3,64+ZSH,OFF_P3-Th*80) p_p3_esc();
+  at(ANCH,72+ZSH) p_anchor();
+  at(P_GD,47+ZSH,OFF_GD-Th*15/90) { p_ratchet(); p_drive_pawl(); }
+  at(P_GD,96+ZSH,OFF_GD-Th*15/90) p_cord_spool();
 }
-module w_plates() { translate([0,0,-82]) plate("back"); translate([0,0,34]) plate("mid"); translate([0,0,88]) plate("front"); }
-module w_feet() { translate([-156,100,-79]) p_foot_back(); translate([-156,100,40]) p_foot_front(); }
-module w_mount() translate([-162,-40,-80]) p_mount_plate();
-module w_rods() {                                          // 3 mm threaded rods from the treadle to the trip levers
-  translate([-131,-2,-26]) rotate([-90,0,0]) cylinder(d=3,h=SEAR_Y-2,$fn=12);     // nut sits on top of the sear arm (lost motion)
-  translate([-120,-2,30])  rotate([-90,0,0]) cylinder(d=3,h=190,$fn=12);     // nut sits on top of the stop lever
+module w_plates() { translate([0,0,51]) plate("A"); translate([0,0,67]) plate("B"); translate([0,0,121]) plate("D"); translate([0,0,-54]) p_plate_c(); }
+module w_mount() translate([-162,-40,-51]) p_mount_plate();
+module w_rods() {
+  for (p=ROD_HOLES) translate([p[0],p[1],51]) cylinder(d=6,h=73,$fn=16);          // M6 spacer rods through plates A, B and D
+  // loose 3 mm rods: A hangs from the pawl tail, B from the plunger lug; both rest on the rocker
+  ya = -24 + riseA(t_rod);  yta = PAWL_P[1] + PAWL_TAIL*sin(pawlAng(t_rod)) + 8;
+  translate([PAWL_P[0]+PAWL_TAIL,ya,63]) rotate([-90,0,0]) cylinder(d=3,h=yta-ya,$fn=12);
+  yb = -24 + riseB(t_rod);  ytb = CAM[1]+23+plungerUp(t_rod)+LUG_Y+14;
+  translate([CAM[0]+LUG_X,yb,-57]) rotate([-90,0,0]) cylinder(d=3,h=ytb-yb,$fn=12);
 }
-module w_bait(out=0) {                                    // out: 0 = pushed in (bait in the tunnel), 70 = pulled out for rebaiting
-  translate([-149,20,-18+out]) p_bait_drawer();
-  translate([-152,8,51]) p_bait_guide();
-}
-module w_safety() translate([-125,SEAR_Y-8,-90]) cylinder(d=4,h=70,$fn=20);   // M4 x 70 bolt that locks the sear (and so the whole trigger)
+t_rod = 0;
+module w_safety() translate([PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13,56]) cylinder(d=4,h=25,$fn=20);   // M4 x 25 bolt through plate B, just over the pawl tail
 module assembly(t=0) {
   color("silver")    w_walls();
   color("lightblue") w_roof();
   color("teal")      w_floor(t);
-  color("orangered") { w_lift(t); w_hammer(t); }
+  color("orangered") w_hammer(t);
   color("peru")      if (TEST) w_posts();
-  color("slategray") { w_sear(t); w_stop(t); }
+  color("goldenrod") { w_regear(t); w_gears(t); }
+  color("slategray") w_stop(t);
   color("steelblue") w_cams(t);
-  color("goldenrod") w_gears(t);
   color("tan")       w_hangers(t);
   color("lightgray", 0.35) w_plates();
-  color("peru")      { w_feet(); w_mount(); w_bait(); }
+  color("peru")      w_mount();
   color("dimgray")   w_rods();
   color("red")       w_safety();
 }
@@ -479,16 +460,17 @@ else if (part=="gear_Gd")     p_Gd();
 else if (part=="ratchet")     p_ratchet();
 else if (part=="drive_pawl")  p_drive_pawl();
 else if (part=="cord_spool")  p_cord_spool();
-else if (part=="cam_kill")    p_cam_kill();
+else if (part=="gear_sector") p_gear_sector();
+else if (part=="gear_idler")  p_gear_idler();
+else if (part=="gear_driver") p_gear_driver();
+else if (part=="pawl")        p_pawl();
+else if (part=="rocker")      p_rocker();
+else if (part=="plunger")     p_plunger();
+else if (part=="plunger_guide") p_plunger_guide();
 else if (part=="cam_floor")   p_cam_floor();
 else if (part=="stop_disc")   p_stop_disc();
-else if (part=="stop_lever")  p_stop_lever();
-else if (part=="sear")        p_sear();
-else if (part=="sear_bracket") p_sear_bracket();
 else if (part=="wall_a")      p_wall_a();
-else if (part=="wall_a_slot") p_wall_a(slot=true);
-else if (part=="bait_drawer") p_bait_drawer();
-else if (part=="bait_guide")  p_bait_guide();
+else if (part=="wall_a_plus") p_wall_a(plus=true);
 else if (part=="safety_tag")  p_safety_tag();
 else if (part=="wall_b")      p_wall_b();
 else if (part=="rear_wall")   p_rear_wall();
@@ -498,21 +480,16 @@ else if (part=="roof_front")  p_roof_front();
 else if (part=="floor_a")     p_floor_a();
 else if (part=="floor_b")     p_floor_b();
 else if (part=="roller")      p_roller();
-else if (part=="lift_plate_foot") p_lift_plate(true);
-else if (part=="lift_plate")  p_lift_plate(false);
-else if (part=="lift_frame")  p_lift_frame();
 else if (part=="hammer_arm")  p_hammer_arm();
-else if (part=="hammer_crank") p_hammer_crank();
 else if (part=="hammer_bar")  p_hammer_bar();
-else if (part=="link")        p_link();
 else if (part=="band_post")   p_band_post();
-else if (part=="foot_back")   p_foot_back();
-else if (part=="foot_front")  p_foot_front();
 else if (part=="mount_plate") p_mount_plate();
-else if (part=="plate_back")  plate("back");
-else if (part=="plate_mid")   plate("mid");
-else if (part=="plate_front") plate("front");
-else if (part=="plate_back_2d")  projection() plate("back");
-else if (part=="plate_mid_2d")   projection() plate("mid");
-else if (part=="plate_front_2d") projection() plate("front");
+else if (part=="plate_A")     plate("A");
+else if (part=="plate_B")     plate("B");
+else if (part=="plate_D")     plate("D");
+else if (part=="plate_C")     p_plate_c();
+else if (part=="plate_A_2d")  projection() plate("A");
+else if (part=="plate_B_2d")  projection() plate("B");
+else if (part=="plate_D_2d")  projection() plate("D");
+else if (part=="plate_C_2d")  plate_c2d();
 else if (part=="hanger_2d")      p_hanger2d();
