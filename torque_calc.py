@@ -12,7 +12,6 @@ Keep the constants in step with squirrel_trap.scad.
 import math, sys
 CYC, T_DWELL, T_TILT, T_LIFT = 100, 60, 4, 20
 Y_H, X_H, L_ARM = 12.0, -138.0, 52.0                   # mm: hinge height, hinge x, arm length (the arms fall forward, +x)
-Y_C = 25.0                                            # TEST: bar underside when closed (mm)
 T_S, T_D = 40, 40                                     # sector gear and driver gear teeth (idler does not change the ratio)
 POST = (-50.0, 9.0)                                   # rubber-band post
 BAND_R = 40.0                                         # band hole radius on the arm
@@ -21,11 +20,12 @@ DRUM_R = 0.030                                        # m, cord spool barrel rad
 G = 9.81
 smooth = lambda u: 0 if u <= 0 else 1 if u >= 1 else 0.5 - 0.5 * math.cos(math.pi * u)
 
-PHI_C = math.degrees(math.acos(((Y_C + 4) - Y_H) / L_ARM))
+PHI_C, PHI_END = 74.7, -3.6                          # arm angle from vertical when closed, and when cocked (deg)
+T_LIFT = (PHI_C - PHI_END) / 3.6
 
 def phi(u):
     """arm angle from vertical (deg) at lift progress u (0 = closed, 1 = open); the lift runs at constant speed"""
-    return PHI_C * (1 - u)
+    return PHI_C + (PHI_END - PHI_C) * u
 
 def lever_arm(ph):
     """moment arm (m) of a band from the arm's band hole to the post, about the hinge"""
@@ -38,7 +38,7 @@ def lever_arm(ph):
 
 def peak_cam_torque(force_per_side, n=2000):
     best = 0.0
-    dth = math.radians(360 * T_LIFT / CYC) / n
+    dth = math.radians(PHI_C - PHI_END) / n
     for i in range(n):
         p0, p1 = phi(i / n), phi((i + 1) / n)
         ph = 0.5 * (p0 + p1)
@@ -50,7 +50,7 @@ def peak_cam_torque(force_per_side, n=2000):
 F = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
 tau_cam = peak_cam_torque(F)
 tau_drum = tau_cam * RATIO_DRUM_TO_CAM * 2.0
-print(f"TEST RIG: rubber bands, {F:g} N per side (arm swings {PHI_C:.1f} deg from closed to standing; the cam shaft turns {360*T_LIFT/CYC:.0f} deg to wind it)")
+print(f"TEST RIG: rubber bands, {F:g} N per side (arm swings {PHI_C:.1f} deg from closed to standing; the cam shaft turns {PHI_C-PHI_END:.0f} deg to wind it)")
 print(f"  peak torque on the cam shaft     {tau_cam:8.3f} N·m")
 print(f"  drum torque incl. x2 margin      {tau_drum:8.2f} N·m  ->  hanging weight on r={DRUM_R*1000:.0f} mm spool: {tau_drum/DRUM_R/G:6.1f} kg")
 print(f"  cord paid out per cycle          {math.radians(360/RATIO_DRUM_TO_CAM)*DRUM_R*1000:8.0f} mm")

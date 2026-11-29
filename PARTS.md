@@ -18,11 +18,11 @@ Material: PLA is fine for a bench test. Use **PETG** for `floor_a` (living hinge
 | ratchet | 1 | Drive | Grub screw to the arbor |
 | drive_pawl | 1 | Drive | PETG |
 | cord_spool | 1 | Drive | Outside plate D |
-| gear_driver | 1 | Re-arm | 40T with 9 teeth over 72 degrees only. Grub screw to the cam shaft |
+| gear_driver | 1 | Re-arm | 40T with 8 teeth over 72 degrees only (first and last shortened). Grub screw to the cam shaft |
 | gear_idler | 1 | Re-arm | Plain 30T, turns on a 4 mm axle |
-| gear_sector | 1 | Re-arm | 40T with teeth over 81 degrees, plus the ratchet ring. Grub screw to the hinge shaft |
+| gear_sector | 1 | Re-arm | 40T with 11 teeth over about 100 degrees, plus the ratchet ring. Grub screw to the hinge shaft |
 | pawl | 1 | Re-arm | PETG. Ratchet pawl; the tail has a vertical hole for loose rod A |
-| rocker | 1 | Trigger | PETG. Print flat. Hangs under the floor on a 4 mm axle |
+| rocker | 1 | Trigger | PETG. Print with the ears pointing up. Hangs under the floor on a 4 mm axle |
 | plunger | 1 | Trigger | PETG. Stop plunger; the lug has a vertical hole for loose rod B |
 | plunger_guide | 1 | Trigger | Screws to plate C above the stop disc |
 | cam_floor | 1 | Cams | Grub screw |
@@ -38,7 +38,7 @@ Material: PLA is fine for a bench test. Use **PETG** for `floor_a` (living hinge
 | roof_rear | 1 | Tunnel | |
 | roof_mid | 1 | Tunnel | |
 | roof_front | 1 | Tunnel | |
-| floor_a | 1 | Tunnel | PETG. Includes the treadle, living hinge, hanger clevis and rocker lugs |
+| floor_a | 1 | Tunnel | PETG. Print upside down. Includes the treadle, living hinge, hanger clevis and rocker lugs |
 | floor_b | 1 | Tunnel | |
 | mount_plate | 1 | Mounting | 102 x 130 mm |
 | safety_tag | 1 | Mounting | Print in red |
@@ -51,7 +51,7 @@ Material: PLA is fine for a bench test. Use **PETG** for `floor_a` (living hinge
 | Frame plate B | 1 | Same size. 16 mm out from plate A | `dxf/plate_B_2d.dxf` |
 | Frame plate D | 1 | 270 x 250 x 3 mm. Outer plate of the gear train | `dxf/plate_D_2d.dxf` |
 | Bracket plate C | 1 | 3 mm acrylic or ply. Screws to the outside of the -z wall | `dxf/plate_C_2d.dxf` |
-| Floor hanger strap | 2 | 12 x 3 mm aluminium bar, 187 mm long, holes at 175 mm centres. Laser-cut or drill and file | `dxf/hanger_2d.dxf` |
+| Floor hanger strap | 1 | 12 x 3 mm aluminium bar, 187 mm long, holes at 175 mm centres. Laser-cut or drill and file | `dxf/hanger_2d.dxf` |
 | Steel rod cut to length | see section 3 | Your supplier can cut the rods; ask for square, deburred ends | |
 
 The plates can be printed instead if you have a bed of 290 mm or more, but 3 mm sheet is stiffer.
@@ -78,13 +78,13 @@ The plates can be printed instead if you have a bed of 290 mm or more, but 3 mm 
 | Qty | Item | Used for |
 |---|---|---|
 | 6 | M4 bolts with nuts (16 to 40 mm) | Floor roller axle, hanger pins, drive pawl pivot, spares |
-| 1 | M4 x 70 bolt with nut | Safety pin (through plate B, over the pawl tail) |
+| 1 | M4 x 25 bolt with nut | Safety pin (through plate B, over the pawl tail) |
 | 4 | M4 x 25 bolts with nuts | Mount plate to rear wall |
 | 8 | M3 grub screws, M3 x 6, plus 8 M3 nuts | cam_floor, stop_disc, gear_driver, gear_sector, gear_pc_Gc, ratchet, cord_spool, 2 arms |
 | about 24 | M3 x 16 screws | Roof screws, wall laps, rear wall to side walls and roof |
 | about 20 | M3 x 10 screws | Plate A to the +z wall (6), plate C to the -z wall (4) and to the plunger guide (4), band posts and arm stops (8) |
 | 5 | M3 x 12 screws with nuts | Floor lap (nuts in hex traps under `floor_b`) |
-| about 30 | M3 nuts and washers | Rod nuts (nut on top of the pawl tail and the plunger lug), the above |
+| about 30 | M3 nuts and washers | Rod nuts (nut and 9 mm washer on top of the pawl tail, nut on top of the plunger lug), the above |
 | 30 | M6 nuts and 30 M6 washers | Frame spacers (a nut each side of each plate) |
 | 2 | M8 nuts and 4 M8 washers | Arbor |
 | 6 | M5 nuts | Tuning masses for the anchor (start with 2) |
