@@ -85,8 +85,8 @@ The plates can be printed instead if you have a bed of 285 mm or more, but 3 mm 
 | 4 | M4 x 25 bolts with nuts | Mount plate to rear wall |
 | 7 | M3 grub screws, M3 x 6, plus 7 M3 nuts | cam_kill, cam_floor, stop_disc, gear_pc_Gc, ratchet, cord_spool, band_lever |
 | 4 | M3 x 20 screws | Feet and roof (the four at the foot slabs) |
-| 8 | M3 x 16 screws | Remaining roof screws, wall laps |
-| 12 | M3 x 12 screws with nuts | Feet to plates, sear bracket |
+| 16 | M3 x 16 screws | Remaining roof screws (8), wall laps (4), rear wall to side walls (6), rear wall to roof (2); the roof and wall-lap screws self-tap or use nuts as noted in the README |
+| 17 | M3 x 12 screws with nuts | Feet to plates, sear bracket (12), floor lap (5, nuts sit in hex traps under `floor_b`) |
 | 6 | M3 x 10 screws | Band post (2), bait guide (2), spare |
 | 4 | M3 bolts, 10 to 25 mm, with nuts | Drive pawl band post, stop-lever band post, spares |
 | about 30 | M3 nuts and washers | Rod nuts (nut on top of each arm, nuts at the treadle), the above |
@@ -110,7 +110,7 @@ The plates can be printed instead if you have a bed of 285 mm or more, but 3 mm 
 
 ## Gaps in the design you should know about
 
-- **No fixings are modelled for the rear wall or the floor lap.** The rear wall is clamped by the mount plate bolts but not otherwise held, and `floor_a` to `floor_b` has no screw holes. Glue them (epoxy or cyanoacrylate) or drill your own holes.
+- **Screw holes now cover the rear wall and the floor lap.** Side walls screw into the rear wall's end faces (6 screws, self-tapping into 2.6 mm pilot holes). Two screws come down from the roof into its top edge. The floor lap has 5 M3 screws with nuts in hex traps under `floor_b`. The mount plate bolts also clamp the rear wall. Self-tapping M3 into printed pilots holds the rear wall, but test it. If it loosens, use epoxy as well.
 - **No set screws on the anchor, the escape wheel or the other free-spinning gears.** They turn freely on their rods; grease them.
 - **Squirrel dummy and bait** are yours to supply.
 - **Escapement timing needs tuning.** Plan to try different tuning masses and re-time the dwell.

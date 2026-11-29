@@ -54,8 +54,8 @@ The web demo shows the older order, so it no longer matches this CAD.
 
 ## Assembly order
 
-1. Tunnel: join `wall_a` + `wall_b` (two sides) with the lap joint and M3 bolts. Fit `rear_wall` between them, then roofs on top with M3x20 screws into the wall tops. Bolt `mount_plate` to the rear wall (4x M4).
-2. Floor: press the 4 mm hinge pin through the wall lugs and `floor_a` knuckles. Bolt `floor_b` to `floor_a` through the lap.
+1. Tunnel: join `wall_a` + `wall_b` (two sides) with the lap joint and M3 bolts. Fit `rear_wall` between them and screw it to each wall (3 x M3 x 16 per side, into the pilot holes in its end faces). Fit the roofs on top with M3 screws into the wall tops, plus 2 screws down into the rear wall's top edge (M3 x 16, world z 0 and 30). Bolt `mount_plate` to the rear wall (4x M4).
+2. Floor: press the 4 mm hinge pin through the wall lugs and `floor_a` knuckles. Screw `floor_b` to `floor_a` through the lap (5 x M3 x 12, nuts in the hex traps under `floor_b`).
 3. Cage: three frame plates on five M6 rods (back plate z -82, mid plate z 34, front plate z 88). Fit `foot_back` and `foot_front` to the outer plates, then screw them to the roof rear piece.
 4. Shafts: 6 mm cam shaft through all three plates with `cam_floor` outside the back plate, `cam_kill`, `stop_disc` and `gear_pc_Gc`, each fixed with an M3 grub screw. 6 mm kill-bar shaft with the two `bar_arm`s, `crank` and `band_lever`.
 5. Gears: p1/G1, p2/G2, p3/escape wheel and the anchor on 4 mm rods between the mid and front plates.

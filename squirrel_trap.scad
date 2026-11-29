@@ -188,6 +188,7 @@ module p_wall_a(slot=false) {
     linear_extrude(6) intersection() { wall_profile(); translate([-156,-20]) square([171,140]); }
     translate([-3,0,3]) cube([18,200,4]);                                 // lap rebate (top half)
     for (y=[20,70]) translate([6,y,-1]) cylinder(d=3.4,h=8,$fn=16);
+    for (y=[38,62,86]) translate([-153,y,-1]) cylinder(d=3.4,h=8,$fn=16);                       // M3 x 16 into the rear wall's end face
     for (x=ROOF_X_REAR) translate([x,94.01,3]) rotate([90,0,0]) cylinder(d=2.6,h=12,$fn=12);   // roof screw pilots
     for (x=[-126,-114]) for (zz=[-0.01,6.01]) translate([x,70,zz]) cylinder(d=2.6,h=8,center=true,$fn=12);   // band-post pilots, either face
     if (slot) {
@@ -208,12 +209,15 @@ module p_wall_b() {
 module p_rear_wall() difference() {
   cube([6,86,90]);                                                         // x -156..-150, y 8..94 (8 mm slit above the floor clears the hinge), z -45..45
   for (y=[22,62]) for (z=[15,75]) translate([-1,y,z]) rotate([0,90,0]) cylinder(d=4.4,h=8,$fn=20);   // mount bolts (world y 30,70; z -30,30)
+  for (y=[30,54,78]) { translate([3,y,-0.01]) cylinder(d=2.6,h=11,$fn=12); translate([3,y,79.01]) cylinder(d=2.6,h=11,$fn=12); }   // pilots for the wall screws (both end faces)
+  for (z=[45,75]) translate([3,86.01,z]) rotate([90,0,0]) cylinder(d=2.6,h=11,$fn=12);                          // pilots for the roof screws (top edge)
 }
 // roof sections: local x along the tunnel, z across (102 wide = tunnel + both walls), y thickness 6
 module roof_holes(xs) { for (x=xs) for (z=[3,99]) translate([x,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16); }
 module p_roof_rear() difference() {
   cube([66,6,102]);
   for (x=ROOF_X_REAR) for (z=[3,99]) translate([x+156,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);
+  for (z=[51,81]) translate([3,-1,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);   // M3 x 16 down into the rear wall's top edge (world z 0, 30)
   translate([-131+156,-1,51-26]) rotate([-90,0,0]) cylinder(d=7,h=8,$fn=24);          // sear rod
   translate([-120+156,-1,51+30]) rotate([-90,0,0]) cylinder(d=7,h=8,$fn=24);          // stop-lever rod
   for (x=[-150,-142]) for (z=[-36.5,-16.5]) translate([x+156,-1,51+z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);   // sear bracket
@@ -239,6 +243,7 @@ module p_floor_a() {
     translate([45,3,-32]) cylinder(d=4.4,h=12,$fn=20);                                         // strap pin, z -32..-20
     translate([38,-6,-28.2]) cube([14,20,3.4]);                                                // 3 mm strap slot, centre z -26.5
     translate([140,-6,-1]) cube([11,3.5,154]);                                                 // lap (bottom)
+    for (z=[10,40,76,112,142]) translate([145,-1,z]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);   // M3 x 12 lap screws (heads on top)
   }
   // treadle, printed in place inside the window, 1.2 mm living hinge at its front edge
   difference() {
@@ -247,7 +252,17 @@ module p_floor_a() {
     translate([30,1,106]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);                         // stop-lever rod (M3)
   }
 }
-module p_floor_b() { difference() { translate([0,-5,0]) cube([160,5,152]); translate([-1,-2.5,-1]) cube([11,4,154]); } }
+module p_floor_b() {
+  difference() {
+    union() {
+      translate([0,-5,0]) cube([160,5,152]);
+      for (z=[10,40,76,112,142]) translate([2,-9,z-6]) cube([12,4,12]);                       // nut bosses under the lap
+    }
+    translate([-1,-2.5,-1]) cube([11,4,154]);
+    for (z=[10,40,76,112,142]) { translate([5,-10,z]) rotate([-90,0,0]) cylinder(d=3.4,h=8,$fn=16);
+                                 translate([5,-9.01,z]) rotate([-90,0,0]) cylinder(d=6.4,h=2.8,$fn=6); }   // hex nut trap in each boss
+  }
+}
 
 // ---- bar assembly ----------------------------------------------------------------------------------------------
 module p_bar_arm2d() difference() { hull() { circle(d=16); translate([LA,0]) circle(d=12); } circle(d=SBORE); translate([LA,0]) circle(d=4.2,$fn=24); }
