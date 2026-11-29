@@ -24,11 +24,11 @@ CAM = [-105, 230];
 HINGE_X = -150;  IW = 90;  TAB = [45, 3];  LR = 303;  ROLL_R = 6;
 // ---- spring-loaded hinged hammer: hinge at floor level, arm stands up when open, swings down 90 deg onto the floor ----
 Y_C   = TEST ? 25 : 4;                 // bar underside when closed (mm above the floor)
-X_H = -20;  Y_H = 12;                  // hinge (shaft through the side walls)
-L_ARM = 60;  RC = 50;                  // arm length, crank radius
+X_H = -40;  Y_H = 12;                  // hinge (shaft through the side walls), mid-tunnel, forward of the bait
+L_ARM = 52;  RC = 50;                  // arm length (bar lands at x about -89, 45 mm behind a nose at the bait), crank radius
 BARY_C = Y_C + 4;                      // bar centre when closed
 PHI_C = acos((BARY_C - Y_H)/L_ARM);    // arm angle from vertical when closed (0 = standing up)
-DELTA = TEST ? 16.5 : 3;               // crank offset from the arm; keeps the crank pin above the floor (FULL setting is a placeholder, see README)
+DELTA = TEST ? 90 - PHI_C : 3;          // crank offset from the arm; puts the crank pin at hinge height when closed (FULL setting is a placeholder, see README)
 PIN_C = Y_H + RC*cos(PHI_C+DELTA);  PIN_O = Y_H + RC*cos(DELTA);
 PINX_C = X_H - RC*sin(PHI_C+DELTA); PINX_O = X_H - RC*sin(DELTA);
 H     = PIN_O - PIN_C;                 // cam lift = crank pin travel
