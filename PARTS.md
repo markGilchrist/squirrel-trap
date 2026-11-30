@@ -24,7 +24,7 @@ Material: PLA is fine for a bench test. Use **PETG** for `floor_a` (living hinge
 | pawl | 1 | Re-arm | PETG. Ratchet pawl; the tail has a vertical hole for loose rod A |
 | rocker | 1 | Trigger | PETG. Print with the ears pointing up. Hangs under the floor on a 4 mm axle |
 | plunger | 1 | Trigger | PETG. Stop plunger; the lug has a vertical hole for loose rod B |
-| plunger_guide | 1 | Trigger | Screws to plate C above the stop disc |
+| plunger_guide | 2 | Trigger | One STL file that prints as two separate blocks; screw both to plate C either side of the plunger |
 | cam_floor | 1 | Cams | Grub screw |
 | stop_disc | 1 | Cams | Grub screw. The notch sits at the top |
 | hammer_arm | 2 | Hammer | Print one as drawn and one mirrored (hub boss toward the tunnel centre) |

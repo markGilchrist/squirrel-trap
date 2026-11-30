@@ -172,7 +172,10 @@ module gear_part2d(T, idx, bore=BORE, relieved=[]) {    // gear with only the li
   rp = M*T/2;
   difference() {
     union() { circle(r=rp-2.5*M, $fn=96);
-              for (i=idx) rotate(i*360/T) intersection() { polygon(tooth(T)); if (len(search(i,relieved))>0) circle(r=rp+0.15*M, $fn=96); } }
+              for (i=idx) rotate(i*360/T) {
+                intersection() { polygon(tooth(T)); if (len(search(i,relieved))>0) circle(r=rp+0.15*M, $fn=96); }
+                intersection() { circle(r=rp-1.25*M+0.01, $fn=96); polygon([[0,0],[rp*cos(-180/T),rp*sin(-180/T)],[rp*cos(180/T),rp*sin(180/T)]]); }   // root material under the tooth, joins it to the rim
+              } }
     circle(d=bore, $fn=32);
   }
 }
@@ -200,14 +203,17 @@ module p_gear_driver() difference() {                   // z 0..6 gear, hub to 1
 // ratchet pawl: pivots on an M4 bolt through plates A and B at PAWL_P. The tip rests on the ratchet ring. The tail has a vertical hole for loose rod A.
 PAWL_TIP = [-138 + 33.2*cos(26) - PAWL_P[0], 12 + 33.2*sin(26) - PAWL_P[1]];
 module p_pawl() difference() {
-  linear_extrude(4) difference() {
-    union() {
-      hull() { circle(r=5); translate(PAWL_TIP) circle(r=1.6,$fn=16); }
-      hull() { circle(r=5); translate([PAWL_TAIL,0]) circle(r=4); }
+  union() {
+    linear_extrude(4) difference() {
+      union() {
+        hull() { circle(r=5); translate(PAWL_TIP) circle(r=1.6,$fn=16); }
+        hull() { circle(r=5); translate([PAWL_TAIL,0]) circle(r=4); }
+      }
+      circle(d=4.4,$fn=24);
     }
-    circle(d=4.4,$fn=24);
+    translate([PAWL_TAIL-7,-4,-3]) cube([14,8,8]);                                // thicker tail block (z -3..5) so the rod slot leaves walls on both sides
   }
-  translate([PAWL_TAIL,-10,2]) rotate([-90,0,0]) cylinder(d=7,h=20,$fn=24);          // oversize: the pawl tilts about 25 degrees while rod A stays upright
+  hull() for (dx=[-3,3]) translate([PAWL_TAIL+dx,-10,1]) rotate([-90,0,0]) cylinder(d=3.4,h=20,$fn=16);   // slot for rod A, 6 mm long in x: the pawl tilts about 26 degrees while the rod stays upright
 }
 // ---- trigger rocker: pivots on a 4 mm axle through two lugs under the floor. The treadle pin presses the short arm down; the long arm pushes the two loose rods up. ----
 ROCK_PIV = [32,-25.5];                                  // floor-local x, y
@@ -215,9 +221,9 @@ module p_rocker() difference() {                        // local frame = floor f
   union() {
     translate([14,-27,17]) cube([81,3,109]);
     translate([60,-27,125]) cube([30,3,17]);
-    for (z=[50,94]) translate([ROCK_PIV[0]-4,-32.5,z]) cube([8,8.5,8]);   // pivot ears
+    for (z=[35,105]) translate([ROCK_PIV[0]-4,-32.5,z]) cube([8,8.5,8]);   // pivot ears
   }
-  for (z=[49,93]) translate([ROCK_PIV[0],ROCK_PIV[1],z]) cylinder(d=4.4,h=10,$fn=20);
+  for (z=[34,104]) translate([ROCK_PIV[0],ROCK_PIV[1],z]) cylinder(d=4.4,h=10,$fn=20);
 }
 // ---- gear test jig: holds the sector gear, idler, driver gear and pawl at their real positions so the mesh can be tried by hand ----
 module p_gear_jig() translate([0,0,0]) linear_extrude(4) difference() {
@@ -306,20 +312,20 @@ module p_floor_a() {
       for (z=[36,69,102]) translate([0,0,z]) cylinder(d=10,h=14,$fn=32);                      // hinge knuckles
       translate([39,-5,2]) cube([12,17,12]);                                                   // hanger clevis block (world z -74..-62); the hanger strap sits on its outer face
       translate([39,-5,2]) cube([12,2,14]);                                                    // bridge under the floor edge
-      for (z=[43,103]) translate([ROCK_PIV[0]-4,-30.5,z]) cube([8,25.6,6]);                     // rocker pivot lugs
+      for (z=[28,114]) translate([ROCK_PIV[0]-4,-30.5,z]) cube([8,25.6,6]);                     // rocker pivot lugs (outside the treadle window so they join the floor plate)
     }
     translate([0,0,13]) cylinder(d=BORE,h=114,$fn=24);                                         // hinge pin
     for (z=[24,120]) translate([-1,-6,z]) cube([9,12,8]);                                      // clearance for the wall lugs
     translate([12,-6,40]) cube([56,6,72]);                                                     // treadle window
     translate([45,3,1]) cylinder(d=4.4,h=14,$fn=20);                                           // hanger pin (M4, through the hanger strap and the clevis block)
     translate([82,-6,13]) cube([18,7,12]);                                                     // slot for loose rod B (world z -57)
-    for (z=[43,103]) translate([ROCK_PIV[0],ROCK_PIV[1],z-1]) cylinder(d=4.4,h=8,$fn=20);      // rocker axle
+    for (z=[28,114]) translate([ROCK_PIV[0],ROCK_PIV[1],z-1]) cylinder(d=4.4,h=8,$fn=20);      // rocker axle
     translate([140,-6,13]) cube([11,3.5,114]);                                                 // lap (bottom)
     for (z=ZLAP) translate([145,-1,z]) rotate([90,0,0]) cylinder(d=3.4,h=6,$fn=16);            // M3 x 12 lap screws (heads on top)
   }
   // treadle, printed in place inside the window, 1.2 mm living hinge at its front edge; the pin underneath presses the rocker
   union() {
-    translate([14,-3.5,42]) cube([50,3.5,68]); translate([64,-1.2,42]) cube([4,1.2,68]);
+    translate([14,-3.5,42]) cube([50,3.5,68]); translate([64,-1.2,42]) cube([5,1.2,68]);
     translate([17,-24,76]) rotate([-90,0,0]) cylinder(d=6,h=20.6,$fn=24);
   }
 }
@@ -381,7 +387,7 @@ function plungerUp(t) = let(Th=t<=0?0:RATE*t, eng = (t>=0&&t<0.3) ? 1-smooth(t/0
 module w_floor(t=0) translate([HINGE_X,0,-76]) rotate([0,0,-floorAng(t)]) {
   p_floor_a(); translate([140,0,0]) p_floor_b();
   translate([ROCK_PIV[0],ROCK_PIV[1],0]) rotate([0,0,rockA(t)]) translate([-ROCK_PIV[0],-ROCK_PIV[1],0]) p_rocker();
-  translate([ROCK_PIV[0],ROCK_PIV[1],40]) cylinder(d=4,h=72,$fn=16);          // 4 mm rocker axle
+  translate([ROCK_PIV[0],ROCK_PIV[1],28]) cylinder(d=4,h=92,$fn=16);          // 4 mm rocker axle
 }
 module w_hammer(t=0) {
   translate([X_H,Y_H,0]) rotate([0,0,-armPhi(t)]) {
@@ -435,7 +441,7 @@ module w_rods() {
   for (p=ROD_HOLES) translate([p[0],p[1],51]) cylinder(d=6,h=73,$fn=16);          // M6 spacer rods through plates A, B and D
   // loose 3 mm rods: A hangs from the pawl tail, B from the plunger lug; both rest on the rocker
   ya = -24 + riseA(t_rod);  yta = PAWL_P[1] + PAWL_TAIL*sin(pawlAng(t_rod)) + 8;
-  translate([PAWL_P[0]+PAWL_TAIL,ya,63]) rotate([-90,0,0]) cylinder(d=3,h=yta-ya,$fn=12);
+  translate([PAWL_P[0]+PAWL_TAIL,ya,62]) rotate([-90,0,0]) cylinder(d=3,h=yta-ya,$fn=12);
   yb = -24 + riseB(t_rod);  ytb = CAM[1]+23+plungerUp(t_rod)+LUG_Y+14;
   translate([CAM[0]+LUG_X,yb,-57]) rotate([-90,0,0]) cylinder(d=3,h=ytb-yb,$fn=12);
 }
