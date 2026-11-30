@@ -179,15 +179,16 @@ module gear_part2d(T, idx, bore=BORE, relieved=[]) {    // gear with only the li
     circle(d=bore, $fn=32);
   }
 }
-module ratchet_ring2d(a0, a1, n, r0=33, r1=36.5, ri=24) {   // sawtooth sector on the sector gear; steep faces catch the pawl as the arms try to fall
+module ratchet_ring2d(a0, a1, n, r0=30.5, r1=36.5, ri=24, hook=2.5) {   // sawtooth sector on the sector gear, 6 mm deep. The steep face leans back 2.5 deg so the pawl tip is trapped.
   p = (a1-a0)/n;
-  polygon(concat([for (k=[0:n-1]) each [[r1*cos(a0+k*p), r1*sin(a0+k*p)], [r0*cos(a0+(k+1)*p), r0*sin(a0+(k+1)*p)]]],
-                 [for (a=[a1:-6:a0]) [ri*cos(a), ri*sin(a)]]));
+  polygon(concat([for (a=[a0:3:a1]) [r0*cos(a), r0*sin(a)]], [[r0*cos(a1), r0*sin(a1)]], [for (a=[a1:-3:a0]) [ri*cos(a), ri*sin(a)]], [[ri*cos(a0), ri*sin(a0)]]));   // base ring
+  for (k=[0:n-1]) let(ak=a0+k*p, ak1=a0+(k+1)*p)
+    polygon([[0.97*r0*cos(ak), 0.97*r0*sin(ak)], [r1*cos(ak-hook), r1*sin(ak-hook)], [r0*cos(ak1), r0*sin(ak1)], [0.97*r0*cos(ak1), 0.97*r0*sin(ak1)]]);
 }
 module p_gear_sector() difference() {                   // z 0..6 gear, 6..10 ratchet ring, 6..16 hub. Fixed to the 6 mm hinge shaft with a grub screw.
   union() {
     linear_extrude(GT) gear_part2d(T_S, S_TEETH, SBORE);
-    translate([0,0,GT]) linear_extrude(4) ratchet_ring2d(18, 108, 15);
+    translate([0,0,GT]) linear_extrude(4) ratchet_ring2d(18, 108, 10);
     cylinder(d=18, h=12);
   }
   translate([0,0,-1]) cylinder(d=SBORE, h=14, $fn=32);
@@ -201,7 +202,7 @@ module p_gear_driver() difference() {                   // z 0..6 gear, hub to 1
   translate([0,0,8]) grub(0);
 }
 // ratchet pawl: pivots on an M4 bolt through plates A and B at PAWL_P. The tip rests on the ratchet ring. The tail has a vertical hole for loose rod A.
-PAWL_TIP = [-138 + 33.2*cos(26) - PAWL_P[0], 12 + 33.2*sin(26) - PAWL_P[1]];
+PAWL_TIP = [-138 + 32.2*cos(27) - PAWL_P[0], 12 + 32.2*sin(27) - PAWL_P[1]];
 module p_pawl() difference() {
   union() {
     linear_extrude(4) difference() {
