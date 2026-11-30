@@ -66,7 +66,7 @@ The plates can be printed instead if you have a bed of 290 mm or more, but 3 mm 
 | 1 | 6 mm steel rod | 125 mm | Hammer hinge shaft (through both walls, plates A and B) |
 | 1 | 4 mm steel rod | 100 mm | Bar rod through the arm tips |
 | 1 | 4 mm steel rod | 120 mm | Floor hinge pin |
-| 1 | 4 mm steel rod | 80 mm | Rocker axle |
+| 1 | 4 mm steel rod | 100 mm | Rocker axle |
 | 6 | 4 mm steel rod | 25 to 60 mm | p1/G1, p2/G2, p3/esc and anchor axles (60), idler axle (25), pawl pivot (25) |
 | 5 | M6 threaded rod | 80 mm | Frame spacers through plates A, B and D |
 | 1 | M3 threaded rod | 80 mm | Loose rod A (rocker to pawl tail) |
