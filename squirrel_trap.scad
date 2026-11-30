@@ -219,6 +219,14 @@ module p_rocker() difference() {                        // local frame = floor f
   }
   for (z=[49,93]) translate([ROCK_PIV[0],ROCK_PIV[1],z]) cylinder(d=4.4,h=10,$fn=20);
 }
+// ---- gear test jig: holds the sector gear, idler, driver gear and pawl at their real positions so the mesh can be tried by hand ----
+module p_gear_jig() translate([0,0,0]) linear_extrude(4) difference() {
+  hull() for (p=[[X_H,Y_H],P_I,[CAM[0],CAM[1]],PAWL_P]) translate([p[0]-X_H,p[1]-Y_H]) circle(r=10);
+  translate([0,0]) circle(d=6.6,$fn=32);                                   // hinge shaft (6 mm rod) under the sector gear
+  translate([P_I[0]-X_H,P_I[1]-Y_H]) circle(d=4.6,$fn=32);                  // idler axle (4 mm rod)
+  translate([CAM[0]-X_H,CAM[1]-Y_H]) circle(d=6.6,$fn=32);                  // cam shaft (6 mm rod) under the driver gear
+  translate([PAWL_P[0]-X_H,PAWL_P[1]-Y_H]) circle(d=4.6,$fn=32);            // pawl pivot (4 mm rod)
+}
 // ---- plates ---------------------------------------------------------------------------------------------------------------
 module plate_hull() translate([-215,-3]) square([270,288]);
 ROD_HOLES = [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
@@ -486,6 +494,7 @@ else if (part=="hammer_arm")  p_hammer_arm();
 else if (part=="hammer_bar")  p_hammer_bar();
 else if (part=="band_post")   p_band_post();
 else if (part=="mount_plate") p_mount_plate();
+else if (part=="gear_jig")    p_gear_jig();
 else if (part=="plate_A")     plate("A");
 else if (part=="plate_B")     plate("B");
 else if (part=="plate_D")     plate("D");

@@ -1,0 +1,28 @@
+# First print: gear test
+
+Prints: `stl/gear_sector.stl`, `stl/gear_idler.stl`, `stl/gear_driver.stl`, `stl/pawl.stl`, `stl/gear_jig.stl`.
+
+| Part | Material | Settings |
+|---|---|---|
+| gear_sector, gear_idler, gear_driver | PLA | 0.2 mm layers, 4 perimeters, 30% infill, flat on the bed (gear face down) |
+| pawl | PETG if you have it, else PLA | same, flat |
+| gear_jig | PLA | flat, 4 mm thick |
+
+Need: a 6 mm rod x 2 (about 40 mm each), a 4 mm rod x 2 (about 40 mm each), M3 grub screws if you want to fix the sector and driver (optional for this test).
+
+## Set-up
+The jig holds the real positions (hinge shaft at the bottom hole, idler axle in the middle, cam shaft at the top, pawl pivot beside the sector):
+1. 6 mm rods through the bottom and top holes, a 4 mm rod through the middle hole, a 4 mm rod through the pawl hole.
+2. Put the sector gear on the bottom rod, the idler on the middle rod, the driver on the top rod, all on the same side of the jig. The pawl goes on the pawl rod at the sector's ratchet ring level (above the sector gear).
+3. Pawl tip should rest on the sawtooth ring on the sector gear.
+
+## What to check
+1. Turn the driver by hand (counter-clockwise looking at the gear faces). The teeth should turn the idler, which should turn the sector gear smoothly the opposite way to the idler, with no binding.
+2. The driver has 8 teeth. Past the last tooth its rim is plain, and it should clear the idler by about 2 mm with no touching.
+3. Turn the sector gear by hand in the wind-up direction. The pawl should click over the ring teeth. Try to turn it back the other way: the pawl should hold.
+4. Turn the driver around a full turn. Only the 8-tooth stretch should move the idler.
+
+## If something binds
+- Tooth faces rough or tight: print gears slower, or lightly file the teeth. Gears are designed with 0.25 mm backlash.
+- Pawl does not hold: file the steep face of the ring teeth, or bend a rubber band over the pawl tail to press the tip down.
+- Report back what you see and I'll adjust the model.
