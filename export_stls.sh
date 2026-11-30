@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl dxf
 PARTS="gear_pc_Gc gear_p1_G1 gear_p2_G2 gear_p3_esc anchor gear_Gd ratchet drive_pawl cord_spool
-gear_sector gear_idler gear_driver pawl gear_jig rocker plunger plunger_guide
+gear_sector gear_idler gear_driver pawl pawl_spacer gear_jig rocker plunger plunger_guide
 cam_floor stop_disc
 hammer_arm hammer_bar band_post roller
 wall_a wall_a_plus wall_b rear_wall roof_rear roof_mid roof_front floor_a floor_b

@@ -215,6 +215,8 @@ module p_pawl() difference() {
   }
   hull() for (dx=[-3,3]) translate([PAWL_TAIL+dx,-10,1]) rotate([-90,0,0]) cylinder(d=3.4,h=20,$fn=16);   // slot for rod A, 6 mm long in x: the pawl tilts about 26 degrees while the rod stays upright
 }
+// pawl spacer: a 6 mm tube on the pawl pivot rod that lifts the pawl to the level of the ratchet ring (one gear thickness). On the jig it sits on the jig plate; in the full rig it sits on plate A.
+module p_pawl_spacer() difference() { cylinder(d=9,h=GT,$fn=40); translate([0,0,-1]) cylinder(d=4.6,h=GT+2,$fn=24); }
 // ---- trigger rocker: pivots on a 4 mm axle through two lugs under the floor. The treadle pin presses the short arm down; the long arm pushes the two loose rods up. ----
 ROCK_PIV = [32,-25.5];                                  // floor-local x, y
 module p_rocker() difference() {                        // local frame = floor frame; plate y -27..-24 (hangs 19 mm under the floor so its long arm can rise 15 mm without touching it), x 14..95, z 17..126 plus a tab to z 142 for rod A
@@ -501,6 +503,7 @@ else if (part=="hammer_bar")  p_hammer_bar();
 else if (part=="band_post")   p_band_post();
 else if (part=="mount_plate") p_mount_plate();
 else if (part=="gear_jig")    p_gear_jig();
+else if (part=="pawl_spacer") p_pawl_spacer();
 else if (part=="plate_A")     plate("A");
 else if (part=="plate_B")     plate("B");
 else if (part=="plate_D")     plate("D");

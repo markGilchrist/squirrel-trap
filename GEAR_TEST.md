@@ -1,19 +1,20 @@
 # First print: gear test
 
-Prints: `stl/gear_sector.stl`, `stl/gear_idler.stl`, `stl/gear_driver.stl`, `stl/pawl.stl`, `stl/gear_jig.stl`.
+Prints: `stl/gear_sector.stl`, `stl/gear_idler.stl`, `stl/gear_driver.stl`, `stl/pawl.stl`, `stl/pawl_spacer.stl` (a 6 mm tube), `stl/gear_jig.stl`.
 
 | Part | Material | Settings |
 |---|---|---|
 | gear_sector, gear_idler, gear_driver | PLA | 0.2 mm layers, 4 perimeters, 30% infill, flat on the bed (gear face down) |
 | pawl | PETG if you have it, else PLA | same, flat |
 | gear_jig | PLA | flat, 4 mm thick |
+| pawl_spacer | PLA | stand it on end or print flat; 9 mm outside, 4.6 mm hole, 6 mm tall |
 
 Need: a 6 mm rod x 2 (about 40 mm each), a 4 mm rod x 2 (about 40 mm each), M3 grub screws if you want to fix the sector and driver (optional for this test).
 
 ## Set-up
 The jig holds the real positions (hinge shaft at the bottom hole, idler axle in the middle, cam shaft at the top, pawl pivot beside the sector):
 1. 6 mm rods through the bottom and top holes, a 4 mm rod through the middle hole, a 4 mm rod through the pawl hole.
-2. Put the sector gear on the bottom rod, the idler on the middle rod, the driver on the top rod, all on the same side of the jig. The pawl goes on the pawl rod at the sector's ratchet ring level (above the sector gear).
+2. Put the sector gear on the bottom rod, the idler on the middle rod and the driver on the top rod, all sitting directly on the jig plate. On the pawl rod, first slide on the **pawl spacer** (the 6 mm tube), then the pawl on top of it. That lifts the pawl 6 mm, to the level of the sawtooth ring on the sector gear, which is the layer above the gear teeth.
 3. Pawl tip should rest on the sawtooth ring on the sector gear.
 
 ## What to check

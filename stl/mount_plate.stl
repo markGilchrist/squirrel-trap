@@ -755,20 +755,6 @@ solid OpenSCAD_Model
       vertex 6 87.0923 20.3202
     endloop
   endfacet
-  facet normal 0 0.156477 -0.987682
-    outer loop
-      vertex 0 84.3202 23.0923
-      vertex 6 85 23.2
-      vertex 6 84.3202 23.0923
-    endloop
-  endfacet
-  facet normal 0 0.156477 -0.987682
-    outer loop
-      vertex 6 85 23.2
-      vertex 0 84.3202 23.0923
-      vertex 0 85 23.2
-    endloop
-  endfacet
   facet normal 0 -0.891002 0.454
     outer loop
       vertex 0 86.7798 19.7069
@@ -781,6 +767,20 @@ solid OpenSCAD_Model
       vertex 6 87.0923 20.3202
       vertex 0 86.7798 19.7069
       vertex 6 86.7798 19.7069
+    endloop
+  endfacet
+  facet normal 0 0.156477 -0.987682
+    outer loop
+      vertex 0 84.3202 23.0923
+      vertex 6 85 23.2
+      vertex 6 84.3202 23.0923
+    endloop
+  endfacet
+  facet normal 0 0.156477 -0.987682
+    outer loop
+      vertex 6 85 23.2
+      vertex 0 84.3202 23.0923
+      vertex 0 85 23.2
     endloop
   endfacet
   facet normal 0 -0.156477 -0.987682
@@ -1987,6 +1987,20 @@ solid OpenSCAD_Model
       vertex 0 92.9775 92.5305
     endloop
   endfacet
+  facet normal 0 -0.156494 -0.987679
+    outer loop
+      vertex 0 95 96.5
+      vertex 6 95.7725 96.3776
+      vertex 6 95 96.5
+    endloop
+  endfacet
+  facet normal -0 -0.156494 -0.987679
+    outer loop
+      vertex 6 95.7725 96.3776
+      vertex 0 95 96.5
+      vertex 0 95.7725 96.3776
+    endloop
+  endfacet
   facet normal 0 -0.891027 -0.453951
     outer loop
       vertex 0 97.3776 94.7725
@@ -2181,20 +2195,6 @@ solid OpenSCAD_Model
       vertex 6 97.3776 93.2275
       vertex 0 97.0225 92.5305
       vertex 6 97.0225 92.5305
-    endloop
-  endfacet
-  facet normal 0 -0.156494 -0.987679
-    outer loop
-      vertex 0 95 96.5
-      vertex 6 95.7725 96.3776
-      vertex 6 95 96.5
-    endloop
-  endfacet
-  facet normal -0 -0.156494 -0.987679
-    outer loop
-      vertex 6 95.7725 96.3776
-      vertex 0 95 96.5
-      vertex 0 95.7725 96.3776
     endloop
   endfacet
   facet normal 0 0.987679 0.156494
