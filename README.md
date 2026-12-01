@@ -25,6 +25,28 @@ openscad squirrel_trap.scad      # assembly preview; -D 'part="gear_sector"' for
 
 A simplification under discussion: stand the tunnel on end on a post or tree so the animal climbs up to the bait and the dead animal simply falls out of the open bottom when the bar lifts. That removes the tilting floor, floor cam, hanger strap and rocker. The hammer, gears, pawl and clockwork stay the same. See `img/vertical_concept.png` and `vertical_concept.scad` (a rough 3D layout only: not printable, collisions not checked). The trip plate and its link to the pawl are not designed yet.
 
+### Trip mechanism for the vertical concept (designed, not built)
+
+![trip mechanism](img/trip_mechanism.png)
+
+One 4 mm **trip shaft** lies along z at (x -90, y 7), just above the kill board. It passes through both walls and plates A and B (holes added when `VERT=true`).
+
+- **Trip plate** (`trip_plate`): a 42 x 34 mm flap clamped to the shaft inside the tunnel, hanging toward the bait end. At rest it is tilted up 25 degrees (its free end about 21 mm off the board). A rubber band returns it. The animal steps on it, and it is pressed flat.
+- **Arm A** (`trip_arm_a`), outside the +z wall at z 59 to 65: 30 mm long. It pushes up on the foot of `pawl_v`. The first 10 degrees of plate travel are dead motion, then the pawl turns 27 degrees by the time the plate is flat. The pawl tip needs about 20 degrees to clear the ratchet ring, which is reached with the plate about 5 degrees from flat.
+- **Arm B** (`trip_arm_b`), at z 95 to 101 beside the stop disc: 33.6 mm long, slotted at the tip. It lifts the 3 mm push rod B (about 150 mm long) 14 mm. The rod passes through the plunger lug, with an M3 nut below the lug and another M3 nut above arm B. That lifts the plunger out of the stop-disc notch (it needs at least 10 mm).
+- **`pawl_v`** is the pawl with a drop and a flat foot at the tail, so arm A can push it directly. No separate rod A is needed.
+- The stop disc, plunger and guide move to z 95 to 101 on the cam shaft, between the gear train and plate D.
+
+**Forces (estimate).** The pawl tip carries about 2.6 N at peak band torque, so releasing it takes about 0.8 N at the tip with a friction coefficient of 0.3, about 0.5 N at the foot. With the plate's lever ratio that is about 1.4 N at the paw position, comfortably below a squirrel's weight. Keep the return band light, around 0.3 N, so it does not raise the trip force much.
+
+**Collision check.** The shaft, plate, both arms and rod B were tested against walls, roof, plates, hammer (cocked and struck), posts, gears, sector gear, idler, driver, pawl, safety pin and stop parts at four plate angles (0, 5, 15 and 25 degrees from flat): no overlap. The one designed contact is arm A on the foot, solved so the two just touch at each angle.
+
+**What this does not cover yet**
+- In the vertical orientation gravity no longer returns the pawl, plunger or trip plate. Each needs a light rubber band or spring: the pawl band hole is in the foot, the trip plate has two band holes near its free end, and the plunger needs a band to its guide.
+- If the carcass still rests on the plate for the first seconds of the lift, arm A holds the pawl off the ring for that time. The gears still drive the arms up, but check this on the bench.
+- Sensitivity, plate stroke and band strengths need testing with a dummy.
+- The parts are printable (`stl/pawl_v.stl`, `stl/trip_plate.stl`, `stl/trip_arm_a.stl`, `stl/trip_arm_b.stl`), but nothing has been printed or run.
+
 ## Safety: what this rig is and is not
 
 - **The bar** swings down and stops about 22 mm above the floor (`TEST = true`), against two **arm-stop posts** (the `band_post` part at x -104, y 10) on the inside of each wall. The arms are on the shaft with grub screws only, so check them before each run. Keep fingers out of the tunnel.

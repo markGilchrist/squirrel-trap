@@ -10,6 +10,12 @@ $fn       = 48;
 TEST      = true;     // true: light rubber-band hammer that stops 25 mm above the floor.
                       // false: reserved for a later full-strength build (do NOT use yet)
 
+// ---- vertical (tree-mount) concept switch: adds the trip shaft holes to the walls and plates A and B ----
+VERT = false;
+TRIP = [-90, 7];                       // trip shaft (4 mm rod along z): x, y
+TRIP_REST = -25;  TRIP_BETA = 27.5;    // plate rest angle (deg from flat), arm angle built into the shaft arms
+TRIP_PL = 34;  TRIP_LA = 30;  TRIP_LB = 33.6;     // plate length, arm A (pushes the pawl foot) and arm B (pushes rod B) lengths
+
 // ---- gears -------------------------------------------------------------------------------------------
 M = 1.5;  PA = 20;  BL = 0.25;  BORE = 4.4;  SBORE = 6.4;  ABORE = 8.4;  GT = 6;
 
@@ -240,6 +246,46 @@ module p_gear_jig() translate([0,0,0]) linear_extrude(4) difference() {
   translate([CAM[0]-X_H,CAM[1]-Y_H]) circle(d=6.6,$fn=32);                  // cam shaft (6 mm rod) under the driver gear
   translate([PAWL_P[0]-X_H,PAWL_P[1]-Y_H]) circle(d=4.6,$fn=32);            // pawl pivot (4 mm rod)
 }
+// ---- trip mechanism for the vertical concept ---------------------------------------------------------------------------
+// A 4 mm shaft lies along z just above the kill board and passes through both walls and plates A and B. The trip plate is clamped to it inside the tunnel.
+// Arm A (outside the +z wall) lifts the foot on the pawl; arm B (beside the stop disc) lifts the plunger through push-rod B. Local frame: shaft at the origin.
+module p_trip_plate() difference() {                           // 42 wide, 34 long flap hanging off the shaft toward the rear (top)
+  union() {
+    translate([-TRIP_PL,-1.5,-21]) cube([TRIP_PL,3,42]);
+    translate([0,0,-21]) cylinder(d=9,h=42,$fn=32);
+    for (z=[-21,18]) translate([-TRIP_PL,-3,z]) cube([4,4.5,3]);   // small lips so a paw does not slide off the end
+  }
+  translate([0,0,-22]) cylinder(d=4.4,h=44,$fn=24);
+  for (z=[-14,14]) translate([0,0,z]) grub(0);                   // M3 grub screws onto the shaft
+  for (z=[-10,10]) translate([-TRIP_PL+8,-3,z]) rotate([-90,0,0]) cylinder(d=3.4,h=6,$fn=16);   // holes for the return band
+}
+module trip_arm2d(L) { circle(d=12,$fn=32); hull() { circle(d=6,$fn=24); rotate(TRIP_BETA) translate([L,0]) circle(d=6,$fn=24); } }   // hub plus a constant 6 mm bar
+module p_trip_arm_a() difference() {                           // z 0..6, pushes up on the foot of the pawl
+  linear_extrude(6) difference() { trip_arm2d(TRIP_LA); circle(d=4.4,$fn=24); }
+  translate([0,0,3]) rotate([0,0,180]) grub(0);
+}
+module p_trip_arm_b() difference() {                           // z 0..6, tip has a slot for the 3 mm push-rod B (the arm swings about 5 mm across it)
+  linear_extrude(6) difference() { trip_arm2d(TRIP_LB); circle(d=4.4,$fn=24); }
+  translate([0,0,3]) rotate([0,0,180]) grub(0);
+  hull() for (dx=[-8,2]) translate([TRIP_LB*cos(TRIP_BETA)+dx,TRIP_LB*sin(TRIP_BETA)-10,3]) rotate([-90,0,0]) cylinder(d=3.8,h=20,$fn=16);
+}
+// pawl for the vertical concept: as p_pawl, but the tail ends in a drop and a flat foot (z -3..5) that arm A pushes up from below; no rod hole.
+PAWL_FD = 27;                                                   // foot bottom hangs this far below the pivot
+module p_pawl_v() difference() {
+  union() {
+    linear_extrude(4) difference() {
+      union() {
+        hull() { circle(r=5); translate(NOSE_BASE) circle(r=1.6,$fn=16); }
+        offset(delta=-0.35) polygon(NOSE);
+        hull() { circle(r=5); translate([PAWL_TAIL,0]) circle(r=4); }
+      }
+      circle(d=4.4,$fn=24);
+    }
+    translate([PAWL_TAIL,-PAWL_FD,-3]) cube([6,PAWL_FD+4,8]);                   // drop
+    translate([PAWL_TAIL-22,-PAWL_FD,-3]) cube([28,5,8]);                      // foot
+  }
+  translate([PAWL_TAIL-18,-PAWL_FD+2.5,-4]) cylinder(d=3.4,h=10,$fn=16);       // hole for the pawl's return band
+}
 // ---- plates ---------------------------------------------------------------------------------------------------------------
 module plate_hull() translate([-215,-3]) square([270,288]);
 ROD_HOLES = [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
@@ -251,6 +297,7 @@ module plate_holes(kind) {
   if (kind=="A") for (p=WALL_SCR) translate(p) circle(d=3.4,$fn=16);
   if (kind=="B") translate([PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13]) circle(d=4.4,$fn=24);          // safety pin
   for (p=ROD_HOLES) translate(p) circle(d=6.4,$fn=24);
+  if (VERT && kind!="D") translate(TRIP) circle(d=4.6,$fn=20);                   // trip shaft (vertical concept)
 }
 module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) intersection() { plate_hull(); if (kind=="D") translate([-215,45]) square([270,250]); }  plate_holes(kind); } }
 module plate_c2d() difference() {                       // bracket on the outside of the -z wall: holds the cam shaft end, stop disc and plunger guide
@@ -272,6 +319,7 @@ module p_wall_a(plus=false) {            // plus: the +z wall (plate A on its ou
     for (y=[38,62,86]) translate([-153,y,-1]) cylinder(d=3.4,h=8,$fn=16);                       // M3 x 16 into the rear wall's end face
     for (x=ROOF_X_REAR) translate([x,94.01,3]) rotate([90,0,0]) cylinder(d=2.6,h=12,$fn=12);   // roof screw pilots
     translate([X_H,Y_H,-1]) cylinder(d=6.4,h=8,$fn=24);                                              // hinge shaft (6 mm rod)
+    if (VERT) translate([TRIP[0],TRIP[1],-1]) cylinder(d=4.6,h=8,$fn=20);                              // trip shaft (vertical concept)
     for (p=[[-56,9],[-44,9],[-110.4,10.35],[-98.4,10.35]]) for (zz=[-0.01,6.01]) translate([p[0],p[1],zz]) cylinder(d=2.6,h=8,center=true,$fn=12);   // band-post and arm-stop pilots, either face
     for (x=ROOF_X_MID) translate([x,94.01,3]) rotate([90,0,0]) cylinder(d=2.6,h=12,$fn=12);
     if (plus) for (p=WALL_SCR) translate([p[0],p[1],6.01]) cylinder(d=2.6,h=8,center=true,$fn=12);              // plate A screw pilots, outer face
@@ -487,6 +535,10 @@ else if (part=="gear_sector") p_gear_sector();
 else if (part=="gear_idler")  p_gear_idler();
 else if (part=="gear_driver") p_gear_driver();
 else if (part=="pawl")        p_pawl();
+else if (part=="pawl_v")      p_pawl_v();
+else if (part=="trip_plate")  p_trip_plate();
+else if (part=="trip_arm_a")  p_trip_arm_a();
+else if (part=="trip_arm_b")  p_trip_arm_b();
 else if (part=="rocker")      p_rocker();
 else if (part=="plunger")     p_plunger();
 else if (part=="plunger_guide") p_plunger_guide();
