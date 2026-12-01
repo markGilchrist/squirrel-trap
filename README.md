@@ -41,8 +41,17 @@ One 4 mm **trip shaft** lies along z at (x -90, y 7), just above the kill board.
 
 **Collision check.** The shaft, plate, both arms and rod B were tested against walls, roof, plates, hammer (cocked and struck), posts, gears, sector gear, idler, driver, pawl, safety pin and stop parts at four plate angles (0, 5, 15 and 25 degrees from flat): no overlap. The one designed contact is arm A on the foot, solved so the two just touch at each angle.
 
+**Return bands and springs (vertical mount)** — gravity no longer returns anything, so three light elements do it:
+
+| Element | What it does | Fixed to | Target force |
+|---|---|---|---|
+| Plate return band (thin rubber band or elastic) | Pulls arm A's tip down, which tilts the plate back up to 25 degrees | hole near the tip of `trip_arm_a`, down to an M3 pin through plate A at (-62, -12) | about 0.2 N at rest, 0.35 N with the plate pressed |
+| Pawl torsion spring (4 mm ID, wire 0.6 mm, legs at 90 degrees) | Presses the pawl nose into the ratchet ring | coil on the M4 pawl pivot bolt below the pawl. The fixed leg goes into the 1.6 mm hole in plate A at (-100, 27); the moving leg rests on the pawl | tip force about 0.5 N, rising by about 0.3 N at full lift (rate about 0.15 N·mm per degree) |
+| Plunger return band | Pulls the plunger down into the stop-disc notch | the ear on `plunger` (below the guide) down to an M3 pin through plate D at (-108, 120) | about 0.2 N at rest, 0.4 N when lifted 14 mm |
+
+The bands and spring add roughly 0.5 N to the trip force. The earlier estimate of about 1.4 N at the paw position goes up to roughly 2 N, still well below a squirrel's weight, but the bands are the first thing to soften if the trap is hard to trip. The pins are M3 x 20 bolts with nuts and a short spacer, so the band sits at the right depth: z 59 to 65 for the plate band, z 95 to 101 for the plunger band. Plate A reaches down to y -30 in the vertical version (`VERT=true`) to carry its pin, and plate D carries the plunger pin.
+
 **What this does not cover yet**
-- In the vertical orientation gravity no longer returns the pawl, plunger or trip plate. Each needs a light rubber band or spring: the pawl band hole is in the foot, the trip plate has two band holes near its free end, and the plunger needs a band to its guide.
 - If the carcass still rests on the plate for the first seconds of the lift, arm A holds the pawl off the ring for that time. The gears still drive the arms up, but check this on the bench.
 - Sensitivity, plate stroke and band strengths need testing with a dummy.
 - The parts are printable (`stl/pawl_v.stl`, `stl/trip_plate.stl`, `stl/trip_arm_a.stl`, `stl/trip_arm_b.stl`), but nothing has been printed or run.

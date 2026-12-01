@@ -165,7 +165,7 @@ module p_stop_disc() {                            // notch at the TOP (90 deg) w
 // stop plunger: slides in the guide above the disc. Origin = bottom tip. Lug carries the loose rod B (hung from it by an M3 nut).
 PL_H = 78;  LUG_X = 41.4;  LUG_Y = 9;
 module p_plunger() difference() {
-  linear_extrude(6) union() { translate([-4,0]) square([8,PL_H]); translate([0,LUG_Y]) hull() { translate([0,0]) square([6,8]); translate([LUG_X,4]) circle(r=5); } }
+  linear_extrude(6) difference() { union() { translate([-4,0]) square([8,PL_H]); translate([0,LUG_Y]) hull() { translate([0,0]) square([6,8]); translate([LUG_X,4]) circle(r=5); } translate([-12,8]) square([9,9]); } translate([-8,12.5]) circle(d=3.4,$fn=16); }   // ear with a hole for the return band (below the guide, so it clears it when the plunger lifts)
   translate([LUG_X,LUG_Y-4,3]) rotate([-90,0,0]) cylinder(d=3.4,h=20,$fn=16);
 }
 module p_plunger_guide() difference() {                 // 6 mm blocks either side of an 8.6 mm slot, screws to plate C
@@ -260,8 +260,8 @@ module p_trip_plate() difference() {                           // 42 wide, 34 lo
   for (z=[-10,10]) translate([-TRIP_PL+8,-3,z]) rotate([-90,0,0]) cylinder(d=3.4,h=6,$fn=16);   // holes for the return band
 }
 module trip_arm2d(L) { circle(d=12,$fn=32); hull() { circle(d=6,$fn=24); rotate(TRIP_BETA) translate([L,0]) circle(d=6,$fn=24); } }   // hub plus a constant 6 mm bar
-module p_trip_arm_a() difference() {                           // z 0..6, pushes up on the foot of the pawl
-  linear_extrude(6) difference() { trip_arm2d(TRIP_LA); circle(d=4.4,$fn=24); }
+module p_trip_arm_a() difference() {                           // z 0..6, pushes up on the foot of the pawl; the return band hooks into the hole near the tip
+  linear_extrude(6) difference() { trip_arm2d(TRIP_LA); circle(d=4.4,$fn=24); rotate(TRIP_BETA) translate([TRIP_LA-7,0]) circle(d=3.4,$fn=16); }
   translate([0,0,3]) rotate([0,0,180]) grub(0);
 }
 module p_trip_arm_b() difference() {                           // z 0..6, tip has a slot for the 3 mm push-rod B (the arm swings about 5 mm across it)
@@ -287,7 +287,10 @@ module p_pawl_v() difference() {
   translate([PAWL_TAIL-18,-PAWL_FD+2.5,-4]) cylinder(d=3.4,h=10,$fn=16);       // hole for the pawl's return band
 }
 // ---- plates ---------------------------------------------------------------------------------------------------------------
-module plate_hull() translate([-215,-3]) square([270,288]);
+module plate_hull() translate([-215, VERT ? -30 : -3]) square([270, VERT ? 315 : 288]);
+PLUNGER_BAND_D = [CAM[0]-10, CAM[1]+11];  // anchor pin for the plunger's return band (vertical concept), in plate D
+TRIP_BAND_A = [-62,-12];                 // anchor pin for the trip-plate return band (vertical concept), in plate A
+PAWL_LEG    = [PAWL_P[0]-6, PAWL_P[1]-12];   // hole for the fixed leg of the pawl torsion spring, in plate A
 ROD_HOLES = [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
 WALL_SCR = [[-135,25],[-135,80],[-75,25],[-75,80],[-15,25],[-15,80]];
 module plate_holes(kind) {
@@ -298,6 +301,8 @@ module plate_holes(kind) {
   if (kind=="B") translate([PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13]) circle(d=4.4,$fn=24);          // safety pin
   for (p=ROD_HOLES) translate(p) circle(d=6.4,$fn=24);
   if (VERT && kind!="D") translate(TRIP) circle(d=4.6,$fn=20);                   // trip shaft (vertical concept)
+  if (VERT && kind=="D") translate(PLUNGER_BAND_D) circle(d=3.4,$fn=16);
+  if (VERT && kind=="A") { translate(TRIP_BAND_A) circle(d=3.4,$fn=16); translate(PAWL_LEG) circle(d=1.6,$fn=12); }
 }
 module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) intersection() { plate_hull(); if (kind=="D") translate([-215,45]) square([270,250]); }  plate_holes(kind); } }
 module plate_c2d() difference() {                       // bracket on the outside of the -z wall: holds the cam shaft end, stop disc and plunger guide

@@ -103,6 +103,18 @@ The plates can be printed instead if you have a bed of 290 mm or more, but 3 mm 
 | | 3.4 mm, 4.4 mm and 6.4 mm drill bits or reamers | Cleaning up printed holes |
 | | Cordless drill with a 13 mm socket | Winding, later |
 
+## Extra parts for the vertical concept (not built)
+
+| Item | Qty | Used for |
+|---|---|---|
+| `pawl_v`, `trip_plate`, `trip_arm_a`, `trip_arm_b` (STL) | 1 each | Trip mechanism; print `trip_arm_a` and `trip_arm_b` with PETG |
+| 4 mm steel rod, 160 mm | 1 | Trip shaft |
+| M3 threaded rod, 150 mm | 1 | Push rod B (with 2 M3 nuts) |
+| Thin rubber bands or elastic | 2 | Trip-plate return band, plunger return band |
+| Torsion spring, 4 mm ID, wire about 0.6 mm | 1 | Pawl spring |
+| M3 x 20 bolts with nuts and 8 mm spacers | 2 | Band anchor pins in plates A and D |
+| M3 grub screws (M3 x 6) and nuts | 4 | Trip plate and the two arms |
+
 ## Gaps in the design you should know about
 
 - **Rebaiting has no drawer now.** With the safety pin in, reach in from the entrance and set the bait on the rear wall. A small bait shelf is not modelled yet.

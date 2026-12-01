@@ -363,20 +363,6 @@ solid OpenSCAD_Model
       vertex 15.5706 0 99.6506
     endloop
   endfacet
-  facet normal 0.83147 -0 0.55557
-    outer loop
-      vertex 12.4294 0 98.3494
-      vertex 12.7979 6 97.7979
-      vertex 12.4294 6 98.3494
-    endloop
-  endfacet
-  facet normal 0.83147 0 0.55557
-    outer loop
-      vertex 12.7979 6 97.7979
-      vertex 12.4294 0 98.3494
-      vertex 12.7979 0 97.7979
-    endloop
-  endfacet
   facet normal 0.195072 0 0.980789
     outer loop
       vertex 13.3494 6 97.4294
@@ -389,6 +375,20 @@ solid OpenSCAD_Model
       vertex 14 0 97.3
       vertex 13.3494 6 97.4294
       vertex 13.3494 0 97.4294
+    endloop
+  endfacet
+  facet normal 0.83147 -0 0.55557
+    outer loop
+      vertex 12.4294 0 98.3494
+      vertex 12.7979 6 97.7979
+      vertex 12.4294 6 98.3494
+    endloop
+  endfacet
+  facet normal 0.83147 0 0.55557
+    outer loop
+      vertex 12.7979 6 97.7979
+      vertex 12.4294 0 98.3494
+      vertex 12.7979 0 97.7979
     endloop
   endfacet
   facet normal 0.194492 0 -0.980904
@@ -1259,20 +1259,6 @@ solid OpenSCAD_Model
       vertex 115.571 0 99.6506
     endloop
   endfacet
-  facet normal 0.194957 0 0.980812
-    outer loop
-      vertex 113.349 6 97.4294
-      vertex 114 0 97.3
-      vertex 114 6 97.3
-    endloop
-  endfacet
-  facet normal 0.194957 0 0.980812
-    outer loop
-      vertex 114 0 97.3
-      vertex 113.349 6 97.4294
-      vertex 113.349 0 97.4294
-    endloop
-  endfacet
   facet normal 0.831122 -0 0.556091
     outer loop
       vertex 112.429 0 98.3494
@@ -1285,6 +1271,20 @@ solid OpenSCAD_Model
       vertex 112.798 6 97.7979
       vertex 112.429 0 98.3494
       vertex 112.798 0 97.7979
+    endloop
+  endfacet
+  facet normal 0.194957 0 0.980812
+    outer loop
+      vertex 113.349 6 97.4294
+      vertex 114 0 97.3
+      vertex 114 6 97.3
+    endloop
+  endfacet
+  facet normal 0.194957 0 0.980812
+    outer loop
+      vertex 114 0 97.3
+      vertex 113.349 6 97.4294
+      vertex 113.349 0 97.4294
     endloop
   endfacet
   facet normal 0.194377 0 -0.980927
