@@ -1427,20 +1427,6 @@ solid OpenSCAD_Model
       vertex 0 7.97746 92.5305
     endloop
   endfacet
-  facet normal 0 -0.156494 -0.987679
-    outer loop
-      vertex 0 10 96.5
-      vertex 6 10.7725 96.3776
-      vertex 6 10 96.5
-    endloop
-  endfacet
-  facet normal -0 -0.156494 -0.987679
-    outer loop
-      vertex 6 10.7725 96.3776
-      vertex 0 10 96.5
-      vertex 0 10.7725 96.3776
-    endloop
-  endfacet
   facet normal 0 -0.891027 -0.453951
     outer loop
       vertex 0 12.3776 94.7725
@@ -1637,6 +1623,20 @@ solid OpenSCAD_Model
       vertex 6 12.0225 92.5305
     endloop
   endfacet
+  facet normal 0 -0.156494 -0.987679
+    outer loop
+      vertex 0 10 96.5
+      vertex 6 10.7725 96.3776
+      vertex 6 10 96.5
+    endloop
+  endfacet
+  facet normal -0 -0.156494 -0.987679
+    outer loop
+      vertex 6 10.7725 96.3776
+      vertex 0 10 96.5
+      vertex 0 10.7725 96.3776
+    endloop
+  endfacet
   facet normal 0 0.987687 0.156444
     outer loop
       vertex 6 7.62236 93.2275
@@ -1705,20 +1705,6 @@ solid OpenSCAD_Model
       vertex 0 92.6224 7.22746
       vertex 6 92.9775 6.53054
       vertex 0 92.9775 6.53054
-    endloop
-  endfacet
-  facet normal 0 -0.156494 -0.987679
-    outer loop
-      vertex 0 95 10.5
-      vertex 6 95.7725 10.3776
-      vertex 6 95 10.5
-    endloop
-  endfacet
-  facet normal -0 -0.156494 -0.987679
-    outer loop
-      vertex 6 95.7725 10.3776
-      vertex 0 95 10.5
-      vertex 0 95.7725 10.3776
     endloop
   endfacet
   facet normal 0 -0.891006 -0.453992
@@ -1915,6 +1901,20 @@ solid OpenSCAD_Model
       vertex 6 97.3776 7.22746
       vertex 0 97.0225 6.53054
       vertex 6 97.0225 6.53054
+    endloop
+  endfacet
+  facet normal 0 -0.156494 -0.987679
+    outer loop
+      vertex 0 95 10.5
+      vertex 6 95.7725 10.3776
+      vertex 6 95 10.5
+    endloop
+  endfacet
+  facet normal -0 -0.156494 -0.987679
+    outer loop
+      vertex 6 95.7725 10.3776
+      vertex 0 95 10.5
+      vertex 0 95.7725 10.3776
     endloop
   endfacet
   facet normal 0 0.98768 0.156486

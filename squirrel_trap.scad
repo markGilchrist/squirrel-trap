@@ -202,12 +202,16 @@ module p_gear_driver() difference() {                   // z 0..6 gear, hub to 1
   translate([0,0,8]) grub(0);
 }
 // ratchet pawl: pivots on an M4 bolt through plates A and B at PAWL_P. The tip rests on the ratchet ring. The tail has a vertical hole for loose rod A.
-PAWL_TIP = [-138 + 32.2*cos(27) - PAWL_P[0], 12 + 32.2*sin(27) - PAWL_P[1]];
+// The pawl nose is the valley of the ratchet ring (ring points r0 30.5, r1 36.5, hook 2.5 deg, valley at 27 deg), shrunk by 0.35 mm, so it sits in the tooth gap with the arms vertical.
+function ringpt(r,a) = [-138 + r*cos(a) - PAWL_P[0], 12 + r*sin(a) - PAWL_P[1]];
+NOSE = [ringpt(30.5,27), ringpt(36.5,27-2.5), ringpt(36.5,18-2.5)];
+NOSE_BASE = (NOSE[1]+NOSE[2])/2;
 module p_pawl() difference() {
   union() {
     linear_extrude(4) difference() {
       union() {
-        hull() { circle(r=5); translate(PAWL_TIP) circle(r=1.6,$fn=16); }
+        hull() { circle(r=5); translate(NOSE_BASE) circle(r=1.6,$fn=16); }
+        offset(delta=-0.35) polygon(NOSE);
         hull() { circle(r=5); translate([PAWL_TAIL,0]) circle(r=4); }
       }
       circle(d=4.4,$fn=24);
