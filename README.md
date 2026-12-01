@@ -21,6 +21,10 @@ openscad squirrel_trap.scad      # assembly preview; -D 'part="gear_sector"' for
 - **Clockwork beside the tunnel.** It is on the +z side, outside the wall, with the cam shaft 110 mm above the floor and crossing above the roof. The floor cam and stop disc sit outside the -z wall. Plate A bolts to the +z wall, plate C to the -z wall, and plates B and D carry the rest of the train.
 - **Floor** stops at the +z wall face so the sector gear can swing under it. The hanger clevis is at the -z edge.
 
+## Vertical concept (not built)
+
+A simplification under discussion: stand the tunnel on end on a post or tree so the animal climbs up to the bait and the dead animal simply falls out of the open bottom when the bar lifts. That removes the tilting floor, floor cam, hanger strap and rocker. The hammer, gears, pawl and clockwork stay the same. See `img/vertical_concept.png` and `vertical_concept.scad` (a rough 3D layout only: not printable, collisions not checked). The trip plate and its link to the pawl are not designed yet.
+
 ## Safety: what this rig is and is not
 
 - **The bar** swings down and stops about 22 mm above the floor (`TEST = true`), against two **arm-stop posts** (the `band_post` part at x -104, y 10) on the inside of each wall. The arms are on the shaft with grub screws only, so check them before each run. Keep fingers out of the tunnel.
