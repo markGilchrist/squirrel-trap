@@ -1,6 +1,6 @@
 # First print: gear test
 
-Prints: `stl/gear_sector.stl`, `stl/gear_idler.stl`, `stl/gear_driver.stl`, `stl/pawl_v.stl` (or `legacy/stl/pawl.stl`, the earlier version with the same nose), `stl/pawl_spacer.stl` (a 6 mm tube), `stl/gear_jig.stl`.
+Prints: `stl/gear_sector.stl`, `stl/ratchet_ring.stl` (glue it onto the three lugs of the sector gear), `stl/gear_idler.stl`, `stl/gear_driver.stl`, `stl/pawl_v.stl` (or `legacy/stl/pawl.stl`, the earlier version with the same nose), `stl/pawl_spacer.stl` (a 6 mm tube), `stl/gear_jig.stl`.
 
 | Part | Material | Settings |
 |---|---|---|

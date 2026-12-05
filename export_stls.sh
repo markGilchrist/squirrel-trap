@@ -6,12 +6,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl dxf legacy/stl legacy/dxf
 MAIN="gear_pc_Gc gear_p1_G1 gear_p2_G2 gear_p3_esc anchor gear_Gd ratchet drive_pawl cord_spool
-gear_sector gear_idler gear_driver pawl_v pawl_spacer gear_jig
+gear_sector ratchet_ring gear_idler gear_driver pawl_v pawl_spacer gear_jig
 stop_disc plunger plunger_guide
 trip_plate trip_arm_a trip_arm_b
 hammer_arm hammer_bar band_post
 wall_a wall_a_plus wall_b rear_wall roof_rear roof_mid roof_front
-safety_tag"
+safety_tag
+pin standoff"
 MAIN_DXF="plate_A_2d plate_B_2d plate_D_2d"
 LEGACY="floor_a floor_b rocker cam_floor roller mount_plate pawl"
 LEGACY_DXF="plate_A_2d plate_B_2d plate_C_2d plate_D_2d hanger_2d"

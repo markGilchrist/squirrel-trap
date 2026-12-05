@@ -10,7 +10,8 @@ Material: PLA is fine for a bench test. Use **PETG** for `pawl_v`, `plunger`, `t
 
 | File | Qty | Stage | Notes |
 |---|---|---|---|
-| gear_sector | 1 | 1 | 40T with 11 teeth over about 100 degrees, plus the ratchet ring. Grub screw to the hinge shaft |
+| gear_sector | 1 | 1 | 40T with 11 teeth over about 100 degrees, hub and three lugs. Grub screw to the hinge shaft |
+| ratchet_ring | 1 | 1 | The ratchet teeth, as a separate piece. Pockets on its underside drop over the three lugs on `gear_sector`; print pocket side down and glue. Reprint this and `pawl_v` alone when tuning the pawl |
 | gear_idler | 1 | 1 | Plain 30T on a 4 mm axle |
 | gear_driver | 1 | 1 | 40T with 8 teeth over 72 degrees (first and last shortened). Grub screw to the cam shaft |
 | pawl_v | 1 | 1 | PETG. Pawl with a drop and a foot at the tail for arm A |
@@ -42,6 +43,20 @@ Material: PLA is fine for a bench test. Use **PETG** for `pawl_v`, `plunger`, `t
 | roof_mid | 1 | 6 | |
 | roof_front | 1 | 6 | |
 | safety_tag | 1 | 5 | Print in red |
+
+### Printed fittings for bench tests (in place of metal)
+
+We are sense-checking, so printed parts are fine where the loads are light. The test bands pull about 1 N a side, so the hinge shaft sees small loads. These are drafts, not yet tested:
+
+| Metal part | Printed replacement | Notes |
+|---|---|---|
+| 4 mm axles (gear, anchor, idler, pawl pivot) | `pin`, `-D PIN_D=4 -D PIN_L=40` | Print on its side in PETG, 100% infill. The head stops it sliding out; hold the other end with a printed clip or a dab of glue |
+| M6 frame spacers | `standoff`, `-D STANDOFF_L=16` | Hex spacer with an M3 hole each end; length is the plate gap. Needs M3 screws, so the plate holes must be re-drilled |
+| 6 mm hinge and cam shafts | `pin` with `PIN_D=6` | Weakest link: layers split along the shaft. Keep steel here until the arms and gears work |
+| 4 mm trip shaft, 150 mm | Keep steel | A long thin print flexes |
+| Frame plates A, B, D (270 mm) | Not yet | Larger than most print beds. Plan: print them in tiles, or keep cardboard, ply or laser-cut for now |
+
+When the printed pins work, a later version can mould them into the plates or gear hubs as bosses, which removes the loose parts.
 
 ## 2. Cut or machine (outsource)
 

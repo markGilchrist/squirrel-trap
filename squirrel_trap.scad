@@ -191,14 +191,35 @@ module ratchet_ring2d(a0, a1, n, r0=30.5, r1=36.5, ri=24, hook=2.5) {   // sawto
   for (k=[0:n-1]) let(ak=a0+k*p, ak1=a0+(k+1)*p)
     polygon([[0.97*r0*cos(ak), 0.97*r0*sin(ak)], [r1*cos(ak-hook), r1*sin(ak-hook)], [r0*cos(ak1), r0*sin(ak1)], [0.97*r0*cos(ak1), 0.97*r0*sin(ak1)]]);
 }
-module p_gear_sector() difference() {                   // z 0..6 gear, 6..10 ratchet ring, 6..16 hub. Fixed to the 6 mm hinge shaft with a grub screw.
+// The sector gear is two prints so the pawl and ring can be re-tuned without reprinting the gear.
+//   gear_sector  z 0..6 gear, hub to 12, three 4 mm lugs on the top face. Grub screw to the 6 mm hinge shaft.
+//   ratchet_ring 4 mm thick ring segment with three blind pockets on its underside. It drops over the lugs (print it pocket side down) and is held by a dab of glue or a 2 mm pin.
+RING_LUG_R = 26.5;  RING_LUG_A = [30, 63, 96];  RING_RI = 22;
+module p_gear_sector() difference() {                   // the gear part
   union() {
     linear_extrude(GT) gear_part2d(T_S, S_TEETH, SBORE);
-    translate([0,0,GT]) linear_extrude(4) ratchet_ring2d(18, 108, 10);
     cylinder(d=18, h=12);
+    for (a=RING_LUG_A) rotate(a) translate([RING_LUG_R,0,GT-0.1]) cylinder(d=4, h=3.1, $fn=24);
   }
   translate([0,0,-1]) cylinder(d=SBORE, h=14, $fn=32);
   translate([0,0,3]) grub(0);
+}
+module p_ratchet_ring() difference() {                  // printed as drawn: pocket side down on the bed
+  linear_extrude(4) ratchet_ring2d(18, 108, 10, ri=RING_RI);
+  for (a=RING_LUG_A) rotate(a) translate([RING_LUG_R,0,-1]) cylinder(d=4.4, h=4.2, $fn=24);   // blind, 3.2 mm deep
+}
+module p_gear_sector_assy() { p_gear_sector(); translate([0,0,GT]) p_ratchet_ring(); }
+// ---- printed fittings to replace metal for bench tests ----
+PIN_D = 4;  PIN_L = 40;  STANDOFF_L = 16;
+module p_pin(d=4, l=40) {                               // printed axle: head at one end, groove for a clip at the other. Print lying on its side, PETG, 100% infill. Size it as a slightly loose fit in the part it turns in.
+  rotate([0,90,0]) union() {
+    cylinder(d=d-0.2, h=l, $fn=32);
+    translate([0,0,-3]) cylinder(d=d+4, h=3, $fn=32);
+  }
+}
+module p_standoff(l=16) difference() {                  // replaces an M6 threaded spacer between plates: print upright, 3 mm hole for an M3 screw each end
+  cylinder(d=10, h=l, $fn=6);
+  translate([0,0,-1]) cylinder(d=3.2, h=l+2, $fn=20);
 }
 module p_gear_idler() compound_plain();
 module compound_plain() gear(T_I, BORE);
@@ -462,7 +483,7 @@ module w_posts() {
 }
 module w_regear(t=0) {
   Th = t<=0 ? 0 : RATE*t;  rS = -armPhi(t);
-  translate([X_H,Y_H,ZG]) rotate(rS) p_gear_sector();
+  translate([X_H,Y_H,ZG]) rotate(rS) p_gear_sector_assy();
   translate([P_I[0],P_I[1],ZG]) rotate(meshoff(T_S,rS,T_I,BETA)) p_gear_idler();
   translate([P_I[0],P_I[1],51]) cylinder(d=4,h=19,$fn=16);                        // idler axle
   translate([CAM[0],CAM[1],ZG]) rotate(Th+DPHI) p_gear_driver();
@@ -537,6 +558,9 @@ else if (part=="ratchet")     p_ratchet();
 else if (part=="drive_pawl")  p_drive_pawl();
 else if (part=="cord_spool")  p_cord_spool();
 else if (part=="gear_sector") p_gear_sector();
+else if (part=="ratchet_ring") p_ratchet_ring();
+else if (part=="pin")          p_pin(PIN_D, PIN_L);
+else if (part=="standoff")     p_standoff(STANDOFF_L);
 else if (part=="gear_idler")  p_gear_idler();
 else if (part=="gear_driver") p_gear_driver();
 else if (part=="pawl")        p_pawl();

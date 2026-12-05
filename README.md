@@ -41,7 +41,7 @@ Print a stage, make it work, then print the next. Stage 1 is the gear test (`GEA
 
 | Stage | Parts | What must work before moving on |
 |---|---|---|
-| 1. Gear lift | `gear_sector`, `gear_idler`, `gear_driver`, `pawl_v`, `pawl_spacer`, `gear_jig` | Smooth mesh; the driver's 8 teeth wind the sector gear; the toothless rim clears the idler; the pawl clicks and holds |
+| 1. Gear lift | `gear_sector`, `ratchet_ring`, `gear_idler`, `gear_driver`, `pawl_v`, `pawl_spacer`, `gear_jig` | Smooth mesh; the driver's 8 teeth wind the sector gear; the toothless rim clears the idler; the pawl clicks and holds |
 | 2. Hammer | 2 x `hammer_arm`, `hammer_bar`, 4 x `band_post`, plus the sector gear | On a bench, with bands, the arms fall onto a board and the gears wind them back up by hand |
 | 3. Clockwork train | `gear_pc_Gc`, `gear_p1_G1`, `gear_p2_G2`, `gear_p3_esc`, `anchor`, `gear_Gd`, `ratchet`, `drive_pawl`, `cord_spool`, plates A, B and D (cardboard first) | A weight turns the train, the escapement paces it, and the cycle time can be set to 100 s |
 | 4. Stop disc and plunger | `stop_disc`, `plunger`, `plunger_guide` | The plunger parks the cam shaft and releases it |
