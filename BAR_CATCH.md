@@ -43,3 +43,15 @@ Step 1 is a trap that **re-sets itself when the killing bar is lifted**. Trigger
 - **Lift end stop.** If the hand lifts past the cocked angle by more than about 3 mm the pin leaves the nose. A stop at the cocked angle is needed.
 - **Kill geometry.** The bar is 2 mm wider radially and 4 mm wider across, with a pad sticking out. The gap to the board when closed has not been rechecked.
 - **Pin mount.** The stub is shown from the left wall only as a placeholder.
+
+## Treadle plate (what the animal presses)
+
+The pad on the slider is only 2.5 mm proud, so a hinged **treadle plate** now covers it.
+
+- Plate: 10 × 29 mm, 2 mm thick (bar frame x −5..5, y −10.5..−8.5, z −9.5..19), `stl/vc_plate.stl`.
+- Hinge: a 2 mm rod along x at (y −9.5, z 19), through a 3.6 mm knuckle on the plate's top edge and two lugs on the bar (`vc_bar2.stl` now includes the lugs).
+- The plate hangs on the animal-facing face and rests on the pad. Pressing it swings it in about 5°; the lowest edge of the pad moves 2.5 mm, which frees the pin and the bar falls.
+- On the lift the pin pushes the slider in over the nose ramp, so the plate is pushed in with it and springs back with the slider.
+- Collision checks (`c_plate_hammer`, `c_plate_slider`, `c_plate_world`) are 0.0 mm³ at bar angles −3.6, 0, 40, 74.7 and 80° with the slider at 0 and 2.5 mm.
+
+**Untested:** whether a squirrel in an upright tunnel will actually press a 10 × 29 mm plate on the bar face (it grips the walls). The alternatives are a larger linked plate or a plate in the board. The plate also has no return spring of its own: it relies on the slider spring.
