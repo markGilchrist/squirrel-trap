@@ -21,8 +21,9 @@ Lever arm hole (-100, 30, z 40) up through the slot to z 52.5. Along the channel
 ## Numbers
 | Item | Value |
 |---|---|
-| Pawl lift to clear the ring while it turns | 3 degrees (swept at t = 20, 40 and 62 s) |
-| Tail travel for 3 degrees | 0.6 mm |
+| Pawl lift to clear the ring while re-arming (nose riding the teeth) | 3 degrees (swept at t = 20, 40 and 62 s) |
+| Pawl lift to let the hammer fall past the steep faces | about 9 degrees (see `RESET.md`), 1.9 mm of tail travel, against about 2.8 mm available |
+| Tail travel for 3 degrees | 0.6 mm (riding only; release needs about 1.9 mm) |
 | Tail travel built in (the band hole and cable give about) | 2.5 mm |
 | Dish travel | about 6 mm |
 | Release sweep, ring fixed at the cocked angle | clear from -1 to 25 degrees of lift |
