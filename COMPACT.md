@@ -52,3 +52,8 @@ Reuse: the idler is unchanged. The **driver** teeth set is the same 8 teeth, so 
 - **Stop disc and plunger** follow the cam shaft up into the box, so **push rod B has to reach about 145 mm** instead of the current short link. Options: a long rod on guides along the +z wall, or a separate stop shaft near the trip shaft driven from the cam shaft.
 - **Head and box frame:** two plates replacing A, B and D, and wall attachments for the box.
 - **Antenna and electronics** go at the top of the box (see `SENSORS.md`).
+
+## Update: the 157.5 degree chain is now the default for the vertical build
+`squirrel_trap.scad` now sets `BETA`, `S_TEETH`, `D_TEETH` and `PAWL_P` from `VERT`: `VERT=true` gives the 157.5 degree chain, the new sector teeth and the v2 pawl (see `PAWL_V2.md`); `VERT=false` is unchanged. `export_stls.sh` already builds with `VERT=true`, so `stl/` and `dxf/` are regenerated. The idler and driver prints are unchanged. The sector gear and ring need reprinting. The plates move because the cam shaft moved.
+
+Not yet consistent in this build: the stop disc, plunger, escapement train and push rod B (they follow the cam shaft), and the world assembly (still the horizontal test rig).
