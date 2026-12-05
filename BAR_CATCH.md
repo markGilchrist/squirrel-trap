@@ -1,44 +1,45 @@
-# Bar catch and trigger, all inside the killing bar
+# Self-resetting bar catch and trigger plate, all inside the killing bar
 
-Source: `vertical_catch.scad` (includes `vertical_hammer.scad`). Export with `./export_vh.sh` (files `stl/vc_*.stl`). Nothing here has been printed, and the catch has never held a load.
+Source: `vertical_catch.scad` (includes `vertical_hammer.scad`). Export with `./export_vh.sh` (files `stl/vc_bar2.stl`, `vc_slider.stl`, `vc_striker.stl`). Nothing here has been printed, and the catch has never held a load.
 
-## Why
-Coupling the trigger to the reset (ratchet ring, pawl, cable, hold-open latch) kept running into the same problem: the pawl has to stay out of the way for the whole fall. In `RESET.md` that led to a latch plus a one-way flipper. Keeping them apart removes the problem, and putting both the catch and the trigger inside the bar leaves nothing outside it but the striker pin. **The ring, pawl, cable post, return band, hold-open latch, bait lever, ears and trigger finger are not needed for step 1.** (The old bait lever is still in `vertical_hammer.scad` as a legacy part.)
+## What it is
+Step 1 is a trap that **re-sets itself when the killing bar is lifted**. Trigger and reset are separate from any ratchet. Everything is in the bar except the striker pin. The ring, pawl, cable, hold-open latch, bait lever and finger from earlier versions are not needed (`RESET.md` records why they were dropped).
 
-## How it works
-- **Catch inside the killing bar.** The bar is now 14 x 12 mm (was 10 x 8) and hollow in the middle. A sprung bolt slides radially in a cavity, with its nose poking out of the outer face. A 3 mm steel striker pin hangs from the top wall just outside the arms' sweep.
-- **Cocked.** The steep face of the nose is 0.1 mm from the pin. If the bar moves, the pin stops it within 0.2 degrees.
-- **Trigger, in the bar.** A 2 mm stem runs from the bolt, down the middle of the spring and out through a hole in the lid, to a bait tab 4.5 mm outside the bar's inner face (the side the animal reaches as it climbs). The bait goes on a wire or cord through the tab. A tug of 2.5 mm or more draws the nose in, clears the pin, and the hammer falls. The same slide is the catch and the trigger.
-- **Reset.** Lifting the bar brings the pin onto the ramp side of the nose. The pin pushes the bolt in, passes, and the spring snaps it out behind the pin. That is the whole reset. The same works if the clockwork lifts the bar later.
-- **Nothing to hold open.** The pin is fixed, so on the fall the bar just moves away from it.
+- **One spring-loaded slider** runs across the bar, at right angles to the bar's length. It has two parts at different heights.
+  - **Pressure pad, upper part.** A 10 x 18 mm plate that stands 2.5 mm proud of the bar's inner face, the side the animal climbs towards.
+  - **Nose, lower part.** A hook on the same slider that grips a fixed 3 mm steel pin.
+- **Cocked.** The nose's steep face is about 0.1 mm from the pin, so the pin stops the bar within 0.2 degrees of the fall.
+- **Triggered.** An animal presses the pad in 2.5 mm. The slider moves, the nose clears the pin, and the hammer falls.
+- **Reset.** Lifting the bar brings the pin onto the nose's ramp. The pin presses the slider in (and the pad with it), passes, and the spring pushes the slider out behind the pin. That is the whole reset. It works the same whether a hand or the clockwork lifts the bar.
+- **Why different heights.** An earlier version put the pad above the nose on the same level, and the pad overhang jammed against the pin, because the pin moves in a curve in the bar's frame. At different heights the pad and the pin never meet.
 
 ## Numbers
 | Item | Value |
 |---|---|
-| Bar section | 14 x 12 mm, 70 mm long. Two short 4 mm rods at the ends. The middle 34 mm is the cavity |
-| Cavity | 6 x 9.5 mm in plan, z -9 to 5, closed on the inner face by a lid |
-| Bolt | shoulder 5.2 x 2.5, nose 4 wide, tip 8.5 mm from the bar axis (outer face 6 mm), steep face on the holding side, ramp (about 42 degrees) on the arriving side |
-| Bolt travel to release | 2.5 mm (the pin needs 2.1 to clear) |
-| Spring behind the bolt | about 3.4 mm outside diameter, 5 mm long, light (about 0.5 to 1 N). Not chosen |
-| Striker pin | 3 mm, at 60 mm from the hinge, 0.4 mm outside the arm tips' sweep |
-| Stem and tab | stem 2 mm round, at 1 mm to the side of the bar axis; tab 6 x 2 x 8 mm with a 2.2 mm hole for the bait wire, 4.5 mm outside the inner face. Tab and stem are part of the bolt |
+| Bar section | 14 x 12 mm, 70 mm long (was 10 x 8). Two short 4 mm rods at the ends, z -44 to -28 and 12 to 30. The middle (z -27 to 11) is the slider cavity |
+| Slider | web 4 mm wide, 38 mm tall, travels 2.5 mm. Spring behind the web, about 3.4 mm outside diameter, 5 mm long, light (about 0.5 to 1 N). Not chosen |
+| Pad | 10 x 18 mm, z -9 to 9, y 2.5 mm proud of the inner face |
+| Nose | z -26 to -14, tip 2.5 mm proud of the inner face, ramp (about 35 degrees) on the arriving side, steep face on the holding side. The pin needs 2.1 mm of slider travel to clear it |
+| Striker pin | 3 mm steel, z -34 to -12, at 44 mm from the hinge, 0.4 mm clear of the bar face. A stub from the left wall carries it at z -34 to -30 |
 
 ## Checks run (OpenSCAD volumes, mm3)
 | Check | Result |
 |---|---|
-| Arms and bar against the striker pin, hammer angles -3.6, 0, 20, 40, 74.7, 80 | 0.0 |
-| Bolt, stem and tab against the board, walls, roof, top wall, hinge foot and stop pins, hammer angles -3.6 to 80 | 0.0 |
-| Bolt against the bar body | 0.0 |
+| Arms and bar against the striker pin and stub, hammer angles -3.6, 0, 20, 40, 60, 74.7, 80 | 0.0 |
 | Arms and bar against walls, board, roof, top wall, same angles | 0.0 |
-| Bolt out against the pin | 0.0 cocked, then 0.8 at -3.4, 8 at -3, 32 at -2, 46 at -1, 33 at 0, 11 at 1 (the pin is blocked), clear from 3 degrees |
-| Bolt pushed in 2.5 mm against the pin, from -3.6 to 6 degrees | 0.0 (released, or riding over on the lift) |
+| Slider against the bar body, same angles | 0.0 |
+| Slider (with pad and nose) against walls, hinge foot and stop pins, same angles | 0.0 |
+| Slider out against the pin | 0.0 cocked, then 0.2 at -3.4, 5 at -3, 42 at -1, 54 at 0, 48 at 1, 18 at 3, 5 at 4, clear from 6 degrees. The pin is blocked as the bar falls |
+| Slider pressed in 2.1 or 2.5 mm against the pin, -3.6 to 8 degrees | 0.0: pressing the pad frees the bar, and the ramp clears it on the lift |
 
 ## Not done or not known
-- **Load.** The skein force is not chosen, so I don't know whether a printed nose on a 3 mm pin holds. Expect to need a steel nose insert, or a bigger pin.
-- **Spring.** A spring that is too light means the nose may not snap out reliably. Too heavy means a stiff trigger. Tune with the sock of sand.
-- **Bait and trigger force.** The trigger force is the spring plus friction (about 1 N guess). Whether a squirrel pulls a bait wire 2.5 mm is an untested guess, the same as for the bait dish. A squirrel could also be struck while brushing past rather than pulling.
-- **Tab position.** The tab sticks out of the bar toward the animal. A bait on a wire there could be reached by something other than a squirrel (red squirrels, other species). Not designed.
-- **Pin mount.** Hole in the top wall and a nut.
-- **Lift end stop.** If the hand (or the clockwork) lifts past the cocked angle by more than about 3 mm the pin leaves the pocket. A stop at the cocked angle is needed.
-- **Kill geometry.** The bar is 2 mm wider radially and 4 mm wider across. The gap to the board when closed has not been rechecked.
-- Squirrels might get paws or claws in the cavity mouth. Not looked at.
+- **Pad area and plate action.** A 10 x 18 mm pad is small. Whether a squirrel's paw presses it with enough force and in the right place is untested. A larger plate (hinged, linked to the slider) can replace it later.
+- **Bait.** On the far side of the bar so the animal has to pass it. Not designed, and the user has said it is not needed now.
+- **Trigger force.** Spring plus friction, about 1 N guess. It must not fire from the animal brushing past or from wind.
+- **Holding load.** The skein force is not chosen, so I don't know whether a printed nose on a 3 mm pin holds. It may need a steel nose insert.
+- **Spring.** A spring that is too light may not snap the nose out reliably after the ride-over.
+- **Retention.** The slider is held in only by the cavity walls and the spring; there is no retainer for the rest position. Needs a stop or a lid.
+- **Wall thickness.** The outer wall behind the spring is 1 mm and the walls beside the pad window are 1.2 mm. Print solid and test.
+- **Lift end stop.** If the hand lifts past the cocked angle by more than about 3 mm the pin leaves the nose. A stop at the cocked angle is needed.
+- **Kill geometry.** The bar is 2 mm wider radially and 4 mm wider across, with a pad sticking out. The gap to the board when closed has not been rechecked.
+- **Pin mount.** The stub is shown from the left wall only as a placeholder.
