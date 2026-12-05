@@ -59,6 +59,7 @@ if      (part=="arm_lo")  p_vh_arm_lo2();
 else if (part=="floor2")  p_vh_floor2();
 else if (part=="lvr")     p_vh_lever();
 else if (part=="lpin")    p_vh_lpin();
+else if (part=="floor_lever") union() { p_vh_floor2(); p_vh_lever(); }   // one print: the lever hangs from the plate by its flexure neck
 else if (part=="c_hammer_pin")   intersection() { hammer3(PHI); pin_at(P); }
 else if (part=="c_hammer_lever") intersection() { hammer3(PHI); lev_at(P); }
 else if (part=="c_lever_floor")  intersection() { union() { lev_at(P); pin_at(P); } union() { p_vh_floor2(); shaft(); walls(); } }
