@@ -60,7 +60,7 @@ Print a stage, make it work, then print the next. Stage 1 is the gear test (`GEA
 - **Kill board and its attachment** to the walls (a 6 mm ply or acrylic sheet is the plan). The walls no longer carry the floor hinge lugs.
 - **Tree or post bracket.** The old `mount_plate` is in `legacy/`.
 - **Weather cover and entrance** (red squirrel exclusion).
-- **Sensors and LoRaWAN** unit (strike, re-arm, cycle count, battery, tilt).
+- **Sensors and LoRaWAN** unit: proposed in `SENSORS.md` (strike, re-arm, cycle count, battery, tilt); not built.
 - **Lighter clockwork.** The 270 mm plates and the train are heavy for a trunk mount.
 - **Full-strength spring.** A 6 J strike would need about 115 N·m at the drum (`python3 torque_calc.py 1 6`), which this gearing cannot supply.
 
@@ -82,4 +82,5 @@ Print a stage, make it work, then print the next. Stage 1 is the gear test (`GEA
 
 - `squirrel_trap.scad` is the parametric model. `VERT=true` builds the post-mounted trap, `VERT=false` the legacy horizontal one. `vertical_concept.scad` is a rough 3D layout, not printable.
 - `stl/`, `dxf/` are the post-mounted parts, `legacy/` the earlier horizontal version and its own README.
+- `SENSORS.md` is the sensor and LoRaWAN spec, written against the RemoteTrappingServer.
 - `PARTS.md` lists what to print, cut and buy. `GEAR_TEST.md` is the first-print test.
