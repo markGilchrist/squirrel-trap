@@ -1,5 +1,6 @@
 // Self-resetting bar catch for the VERTICAL tunnel, all inside the killing bar. (millimetres)
 // A BUMPER hangs under the bar's lower end and faces the animal, which climbs the post head-on from below. A thin tread rod slides up the bar's animal-facing edge, and its wedge head pushes the slider's pad in 2.5 mm. The nose (lower part) hooks a fixed steel pin that holds the hammer cocked, so pressing the pad frees the pin and the bar falls.
+// A FLOOR PLATE on the kill board, hinged at its lower edge and standing 3.3 mm proud at its free edge, is the second trigger: pressing it flat swings a strut on its hinge, which lifts a push rod up the left wall to the bumper (same 2.5 mm stroke).
 // Lifting the bar pushes the pin against the nose's ramp, which presses the slider in; the spring pushes it out again behind the pin: the trap has re-set.
 // Bar frame: x tangential, y radial outward from the hinge (inner face at y = -6, outer face at +6), z along the bar. Render one part with -D 'part="name"'.
 include <vertical_hammer.scad>
@@ -43,6 +44,35 @@ module p_vh_tread() {                                                 // print o
 module p_vh_arm_lo() difference() { p_vh_arm(); translate([0,0,-1]) { translate([NOTCH_X[0],LA+NOTCH_Y[0],0]) cube([NOTCH_X[1]-NOTCH_X[0],NOTCH_Y[1]-NOTCH_Y[0],ARM_T+2]); } }   // lower arm with a notch for the tread rod
 module p_vh_striker() translate([0,0,PIN_Z[0]]) cylinder(d=PIN_D, h=PIN_Z[1]-PIN_Z[0], $fn=20);   // M3 steel bolt shank or dowel
 
+
+// ---- floor trigger (world frame: fixed to the board and the left wall) ----
+FL_Y0 = TY0;  FL_HING = [7.8, -112];                 // plate lies on the board face (y 6); hinge axis along x at (y 7.8, z -112)
+FL_X = [-143.9, -66];  FL_Z = [-112, -52];  FL_T = 2;   // plate 78 x 60 mm; rest angle below
+FL_TH = 3.13;                                        // rest angle: free edge 3.3 mm proud; the strut tip (51.9 mm up) then moves 2.8 mm when the plate is pressed flat
+ST_X = [-149.4, -144.4];  ST_Z = [-113.5, -105.5];  ST_Y = [7.8, 59.7];   // strut (part of the plate), rises from the hinge to the height of the bumper
+PR_XY = [-146.8, 58.7];  PR_D = 2;  PR_Z = [-108.2, -49.3];               // push rod (2 mm steel wire) at rest: rests on the strut tip, 0.3 mm below the bumper
+GD_Z = [[-100,-95],[-70,-65]];  GD_X = [-150,-144.8];  GD_Y = [55,62.4];   // two guide blocks on the left wall
+EAR_X = [[-141,-138],[-70,-67]];                     // two hinge ears screwed to the board
+module p_vh_floor() difference() {                   // print flat; M2 pin or 2 mm steel rod through the knuckle and ears
+  union() {
+    translate([FL_X[0],FL_Y0,FL_Z[0]]) cube([FL_X[1]-FL_X[0],FL_T,FL_Z[1]-FL_Z[0]]);
+    translate([ST_X[0],FL_HING[0],FL_HING[1]]) rotate([0,90,0]) cylinder(d=3.6,h=FL_X[1]-ST_X[0],$fn=24);
+    translate([ST_X[0],ST_Y[0],ST_Z[0]]) cube([ST_X[1]-ST_X[0],ST_Y[1]-ST_Y[0],ST_Z[1]-ST_Z[0]]);
+  }
+  translate([ST_X[0]-1,FL_HING[0],FL_HING[1]]) rotate([0,90,0]) cylinder(d=2.3,h=FL_X[1]-ST_X[0]+2,$fn=16);
+  for (e=EAR_X) translate([e[0]-0.4,FL_Y0-1,FL_Z[0]-3]) cube([e[1]-e[0]+0.8,12,6]);   // clearance for the ears
+}
+module p_vh_floorears() for (e=EAR_X) difference() {
+  translate([e[0],FL_Y0,FL_HING[1]-1.8]) cube([e[1]-e[0],3.6+FL_HING[0]-FL_Y0-1.8+1.0,3.6]);
+  translate([e[0]-1,FL_HING[0],FL_HING[1]]) rotate([0,90,0]) cylinder(d=2.3,h=e[1]-e[0]+2,$fn=16);
+}
+module p_vh_pushrod() translate([PR_XY[0],PR_XY[1],PR_Z[0]]) cylinder(d=PR_D,h=PR_Z[1]-PR_Z[0],$fn=16);
+module p_vh_rodguides() for (g=GD_Z) translate([GD_X[0],GD_Y[0],g[0]]) difference() {
+  cube([GD_X[1]-GD_X[0],GD_Y[1]-GD_Y[0],g[1]-g[0]]);
+  translate([PR_XY[0]-GD_X[0],PR_XY[1]-GD_Y[0],-1]) cylinder(d=PR_D+0.4,h=g[1]-g[0]+2,$fn=16);
+}
+module floor_at(p=0) translate([0,FL_HING[0],FL_HING[1]]) rotate([-FL_TH*(1-p),0,0]) translate([0,-FL_HING[0],-FL_HING[1]]) p_vh_floor();   // p = 1: pressed flat on the board
+module pushrod_at(p=0) translate([0,0,2.8*p]) p_vh_pushrod();
 // ---- placement
 module bar2_at(phi) translate([HX + LA*sin(phi), HY + LA*cos(phi), 0]) rotate(-phi) children();
 module hammer2(phi) { translate([HX,HY,ARM_Z[0][0]]) rotate(-phi) p_vh_arm_lo(); arm_at(phi, ARM_Z[1]); bar2_at(phi) p_vh_bar2(); }
@@ -59,6 +89,14 @@ else if (part=="slider")    p_vh_slider();
 else if (part=="tread")     p_vh_tread();
 else if (part=="arm_lo")    p_vh_arm_lo();
 else if (part=="striker")   p_vh_striker();
+else if (part=="floor")     p_vh_floor();
+else if (part=="floorears") p_vh_floorears();
+else if (part=="pushrod")   p_vh_pushrod();
+else if (part=="rodguides") p_vh_rodguides();
+else if (part=="c_floor_world")  intersection() { floor_at(EXT); union() { walls(); p_vh_foot(); p_vh_floorears(); } }
+else if (part=="c_floor_hammer") intersection() { union() { floor_at(EXT); pushrod_at(EXT); p_vh_rodguides(); p_vh_floorears(); } hammer2(PHI); }
+else if (part=="c_floor_tread")  intersection() { union() { floor_at(EXT); pushrod_at(EXT); p_vh_rodguides(); } tread_at(PHI,2.5*EXT); }
+else if (part=="c_rod_world")    intersection() { pushrod_at(EXT); union() { walls(); p_vh_foot(); p_vh_rodguides(); floor_at(EXT); } }
 else if (part=="c_hammer_pin")   intersection() { hammer2(PHI); striker(); }
 else if (part=="c_slider_pin")   intersection() { slider_at(PHI,EXT); striker(); }
 else if (part=="c_slider_hammer")intersection() { slider_at(PHI,EXT); hammer2(PHI); }

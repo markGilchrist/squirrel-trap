@@ -62,3 +62,21 @@ Collision checks (`c_tread_hammer`, `c_tread_slider`, `c_tread_world`, plus slid
 - Whether a squirrel's head hits a 14 mm bumper squarely, and the force needed to raise the rod (spring and friction).
 - A 2 × 1.8 mm rod printed in PLA or PETG may flex or break under a hard blow. A steel wire rod may be needed.
 - The animal can reach past the bumper at its sides.
+
+## Floor trigger: plate on the kill board
+
+The animal must also be able to trigger the trap by pressing a bar on the floor of the tunnel (the kill board face, y 6). It works through the same bumper.
+
+- **Floor plate:** 78 × 60 mm × 2 mm, x −143.9..−66, z −112..−52, lying on the board and hinged along its lower edge (axis along x at y 7.8, z −112). At rest it stands 3.3 mm proud at its free edge (3.13°). Pressing it anywhere flattens it onto the board. `vc_floor.stl`.
+- **Hinge:** a 2 mm steel pin through a 3.6 mm knuckle and two ears (`vc_floorears.stl`, screwed to the board).
+- **Strut:** 5 × 8 mm, part of the plate, rising 52 mm from the hinge along the left wall (x −149.4..−144.4) to the height of the bumper. Pressing the plate moves the strut tip 2.8 mm up the tunnel.
+- **Push rod:** 2 mm steel wire (`vc_pushrod.stl` is for length only), z −108.2..−49.3, resting on the strut tip, guided by two blocks on the left wall (`vc_rodguides.stl`). Its top stops 0.3 mm below the bumper, so the 2.8 mm lift gives the 2.5 mm stroke that the rod needs. The release needs 2.1 mm.
+- **Reset:** gravity acts down the tunnel, so the tread rod, push rod and strut all rest on each other and return when the pad is released. When the bar is lifted, the bumper passes 0.3 mm over the top of the push rod.
+- Collision checks (`c_floor_world`, `c_floor_hammer`, `c_floor_tread`, `c_rod_world`) are 0.0 mm³ at bar angles −3.6, 0, 20, 40, 60, 74.7 and 80°, plate rest and pressed.
+
+**Untested:**
+- The press force needed to move the plate (the plate has no spring; the slider spring returns it through the chain).
+- The effective margin is small: 2.8 mm of lift gives about 2.4 mm after the 0.3 mm gap and the 0.1 mm lag at the strut, against 2.1 mm needed. It needs a bench test, and it may need a longer strut.
+- The strut and push rod stand along the left wall in the animal's way.
+- The animal's feet pull on the board rather than press it, so how much force it puts on the plate is a guess.
+- The Bar Assembly animation does not yet include these parts, because they mount on the board and wall rather than on the bar.
