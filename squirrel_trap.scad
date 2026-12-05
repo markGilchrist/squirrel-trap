@@ -314,11 +314,11 @@ module p_pawl_v() difference() {
   translate([FOOTR[0]+5,FOOTR[1]+2.5,-4]) cylinder(d=3.4,h=10,$fn=16);                // hole for the pawl's return band
 }
 // ---- plates ---------------------------------------------------------------------------------------------------------------
-module plate_hull() translate([-215, VERT ? -30 : -3]) square([270, VERT ? 315 : 288]);
+module plate_hull() { if (VERT) translate([-290,-5]) square([282,110]); else translate([-215,-3]) square([270,288]); }   // vertical: covers the whole 157.5 deg chain (driver at x -235) and the wall screws
 PLUNGER_BAND_D = [CAM[0]-10, CAM[1]+11];  // anchor pin for the plunger's return band (vertical concept), in plate D
 TRIP_BAND_A = [-62,-12];                 // anchor pin for the trip-plate return band (vertical concept), in plate A
 PAWL_LEG    = [PAWL_P[0]-10, PAWL_P[1]+8];   // hole for the fixed leg of the pawl torsion spring, in plate A
-ROD_HOLES = [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
+ROD_HOLES = VERT ? [[-280,3],[-280,97],[-14,3],[-14,97],[-150,97]] : [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
 WALL_SCR = [[-135,25],[-135,80],[-75,25],[-75,80],[-15,25],[-15,80]];
 module plate_holes(kind) {
   translate(CAM) circle(d=SBORE);
@@ -331,7 +331,7 @@ module plate_holes(kind) {
   if (VERT && kind=="D") translate(PLUNGER_BAND_D) circle(d=3.4,$fn=16);
   if (VERT && kind=="A") { translate(TRIP_BAND_A) circle(d=3.4,$fn=16); translate(PAWL_LEG) circle(d=1.6,$fn=12); }
 }
-module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) intersection() { plate_hull(); if (kind=="D") translate([-215,45]) square([270,250]); }  plate_holes(kind); } }
+module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) intersection() { plate_hull(); if (kind=="D" && !VERT) translate([-215,45]) square([270,250]); }  plate_holes(kind); } }
 module plate_c2d() difference() {                       // bracket on the outside of the -z wall: holds the cam shaft end, stop disc and plunger guide
   hull() { translate([-150,20]) square([100,70]); translate(CAM) circle(r=25); translate([CAM[0]-18,CAM[1]+60]) square([36,45]); }
   translate(CAM) circle(d=SBORE);
