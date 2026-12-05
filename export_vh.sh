@@ -4,3 +4,5 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl
 for p in arm bar pin foot baitlever baitears; do echo "stl/vh_$p.stl"; openscad -q -D "part=\"$p\"" -o "stl/vh_$p.stl" vertical_hammer.scad; done
+# bar catch (vertical_catch.scad): bar v2 with the bolt cavity, lid, bolt, striker pin, trigger finger
+for p in bar2 lid bolt striker finger; do echo "stl/vc_$p.stl"; openscad -q -D "part=\"$p\"" -o "stl/vc_$p.stl" vertical_catch.scad; done
