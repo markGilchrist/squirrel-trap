@@ -35,12 +35,12 @@ The picture is an assembly sketch. The skein is the tan bar; block A (left) has 
 
 ## Build
 
-1. Press-fit or glue the 6 mm rods in nothing: shafts turn freely in the printed bores (6.4 mm). Grease with a little PTFE or silicone grease.
+1. The shafts turn freely in the printed 6.4 mm bores; ream the bores if they bind and grease them lightly with PTFE or silicone grease.
 2. On the plywood base, mark block A's plate at x = 60 mm and block B's plate at x = 370 mm (310 mm apart for a 250 mm free length). Screw both flanges down through their M4 holes (about 24 mm behind each plate face, 22 mm either side of the centre line).
-3. Shaft A (120 mm) goes through block A's bore. On its back side (crank side), in order from the plate: the pinion (flush to the plate), the ratchet wheel (8 mm out), then the crank (14 mm further out). On its front side, a hook collar so that the hook pin is 250 mm from block B's hook pin. Tighten all grub screws.
+3. Shaft A (120 mm) goes through block A's bore. On its back side (crank side), in order from the plate: the pinion (flush to the plate), the ratchet wheel (8 mm out), then the crank (14 mm further out). On its front side, a hook collar (the hook pin through its cross hole). Tighten all grub screws.
 4. Dial: fit the 4 mm rod through block A's upper hole and put the dial on it, flat against the plate, meshing with the pinion. Tape a pointer at the top of the plate.
 5. Pawl: M4 bolt through the plate's upper right hole and the pawl, in front of the ratchet wheel. It sits on the teeth by its own weight (keep the jig upright). If it will not seat, stick a small weight near its tip.
-6. Shaft B (200 mm) goes through block B's long bore with the hook collar on the skein side and the torque arm at the far end, **at least 55 mm from the block's boss end** so that it can slide in as the skein shortens. Tighten the grub screws with the arm pointing along the base, level.
+6. Shaft B (200 mm) goes through block B's long bore with the hook collar on the skein side (slide it until the two hook pins are 250 mm apart) and the torque arm at the far end, **at least 55 mm from the block's boss end** so that it can slide in as the skein shortens. Tighten the grub screws with the arm pointing along the base, level.
 7. The arm points **toward the front of the base (-y)**, horizontal. Put the kitchen scale on the base and the scale pad on top, so that the arm's rounded tip rests on the pad. Shim the scale with card until the arm is level (check with a phone level). The rest post goes beside it to hold the arm up between readings.
 8. Check the arm length: measure from the centre of shaft B to the point where the tip touches the pad. It should be 100 mm; if not, tell `skein_analyse.py` the real value as its third argument.
 
