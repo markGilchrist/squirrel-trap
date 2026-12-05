@@ -44,14 +44,21 @@ Step 1 is a trap that **re-sets itself when the killing bar is lifted**. Trigger
 - **Kill geometry.** The bar is 2 mm wider radially and 4 mm wider across, with a pad sticking out. The gap to the board when closed has not been rechecked.
 - **Pin mount.** The stub is shown from the left wall only as a placeholder.
 
-## Treadle plate (what the animal presses)
+## Head-on trigger: bumper and tread rod
 
-The pad on the slider is only 2.5 mm proud, so a hinged **treadle plate** now covers it.
+The animal climbs the post, so its head arrives along the tunnel from below. The first idea, a hinged plate on the bar face, was pushed from the side and was dropped.
 
-- Plate: 10 × 29 mm, 2 mm thick (bar frame x −5..5, y −10.5..−8.5, z −9.5..19), `stl/vc_plate.stl`.
-- Hinge: a 2 mm rod along x at (y −9.5, z 19), through a 3.6 mm knuckle on the plate's top edge and two lugs on the bar (`vc_bar2.stl` now includes the lugs).
-- The plate hangs on the animal-facing face and rests on the pad. Pressing it swings it in about 5°; the lowest edge of the pad moves 2.5 mm, which frees the pin and the bar falls.
-- On the lift the pin pushes the slider in over the nose ramp, so the plate is pushed in with it and springs back with the slider.
-- Collision checks (`c_plate_hammer`, `c_plate_slider`, `c_plate_world`) are 0.0 mm³ at bar angles −3.6, 0, 40, 74.7 and 80° with the slider at 0 and 2.5 mm.
+- **Bumper:** a 14 × 5.7 mm plate (bar frame x −7..7, y −12..−6.3, z −49..−47) under the bar's lower end, facing down the tunnel. It is 5 mm below the lower arm.
+- **Tread rod:** 2 × 1.8 mm, z −49..14, sliding up the right-hand edge of the bar (x 5.2..7.2, y −10.5..−8.7), clear of the pin, the stub and the pad. One guide block on the bar face (z 12..16) holds it. The lower arm has a notch (`vc_arm_lo.stl`) so the rod passes through it.
+- **Wedge head:** at the top of the rod, with a 45° face that meets a 45° ramp cut on the lower front corner of the slider's pad. A head strike lifts the rod 2.5 mm, the ramp pushes the pad (slider) in 2.5 mm, and the pin is released. The release needs 2.1 mm.
+- **Reset:** the slider spring pushes the pad out, and the ramp pushes the wedge and rod back down. The rod has no spring of its own.
+- Rod stroke 2.5 mm leaves 0.5 mm between the bumper and the end of the 4 mm steel rod below the bar.
+- The hinge foot plate was shortened from 58 to 49 mm so the closed bar's bumper clears it.
+- Parts: `vc_tread.stl` (bumper, rod and head in one piece), `vc_arm_lo.stl`, `vc_bar2.stl` (now with the guide block), `vc_slider.stl` (pad ramp).
 
-**Untested:** whether a squirrel in an upright tunnel will actually press a 10 × 29 mm plate on the bar face (it grips the walls). The alternatives are a larger linked plate or a plate in the board. The plate also has no return spring of its own: it relies on the slider spring.
+Collision checks (`c_tread_hammer`, `c_tread_slider`, `c_tread_world`, plus slider and hammer against the walls and pin) are 0.0 mm³ at bar angles −3.6, 0, 20, 40, 60, 74.7 and 80° with the rod raised 0, 1.2 and 2.5 mm. With the tread rod raised 2.5 mm and the slider at 0, the overlap is 41.9 mm³, so the wedge does push the pad.
+
+**Untested:**
+- Whether a squirrel's head hits a 14 mm bumper squarely, and the force needed to raise the rod (spring and friction).
+- A 2 × 1.8 mm rod printed in PLA or PETG may flex or break under a hard blow. A steel wire rod may be needed.
+- The animal can reach past the bumper at its sides.
