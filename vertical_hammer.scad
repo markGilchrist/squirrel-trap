@@ -58,7 +58,7 @@ module p_vh_pin() difference() {                          // M4 x 30 bolt throug
 }
 module p_vh_foot() difference() {                         // hinge foot: plate in the corner under the lower arm, flange screwed to the board
   union() {
-    translate([TX0,TY0,-50]) cube([49,24,6]);             // plate z -50..-44 (49 long so the closed bar's bumper clears it), 2 mm below the lower arm
+    translate([TX0,TY0,-50]) cube([58,24,6]);             // plate z -50..-44, 2 mm below the lower arm
     translate([-124,TY0,-50]) cube([32,3,20]);             // flange against the board face, x -124..-92, clear of the arm hub
   }
   translate([HX,HY,-52]) cylinder(d=6.4, h=10);           // shaft bearing
