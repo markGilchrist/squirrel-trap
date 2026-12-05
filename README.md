@@ -84,6 +84,7 @@ See `APPROVED_TRAPS.md` for the list of spring traps approved for grey squirrels
 
 - `squirrel_trap.scad` is the parametric model. `VERT=true` builds the post-mounted trap, `VERT=false` the legacy horizontal one. `vertical_concept.scad` is a rough 3D layout, not printable.
 - `stl/`, `dxf/` are the post-mounted parts, `legacy/` the earlier horizontal version and its own README.
+- `PAWL_RELEASE.md` is the pawl, cable release and hinge shift for the upright tunnel.
 - `HAMMER_TRIP.md` and `vertical_hammer.scad` are the hammer, bar and bait-lever trip for the upright tunnel with a vertical hinge.
 - `COMPACT.md` is the layout study for a box the size of the tunnel and a tree base plate.
 - `PAWL_V2.md` is why the first pawl stuck and how the vertical build's pawl differs; `img/vertical_rearm.png` shows the chain.

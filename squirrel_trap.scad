@@ -28,19 +28,19 @@ T_DWELL = 60;  T_TILT = 4;  T_LIFT = (PHI_C-PHI_END)/RATE;  T_HOLD = 4;  T_RET =
 tt0 = T_DWELL;  tt1 = tt0+T_TILT;  tl0 = tt1-0.75;  tl1 = tl0+T_LIFT;  th1 = tl1+T_HOLD;  th2 = th1+T_RET;   // the first driver tooth meets the idler 0.75 s before the floor has finished tilting
 
 // ---- hammer: hinge at the rear, behind the bait. The arms stand up when cocked and fall FORWARD onto the floor ----
-X_H = -138;  Y_H = 12;  L_ARM = 52;
+X_H = -138;  Y_H = VERT ? 16 : 12;  L_ARM = 52;     // vertical build: the hinge is 16 mm from the board so the arm hub (radius 9) clears it as it turns (see HAMMER_TRIP.md)
 BARY_C = Y_H + L_ARM*cos(PHI_C);       // bar centre when closed
 Y_C   = BARY_C - 4;                    // bar underside when closed: about 22 mm above the floor (TEST)
 
 // ---- re-arm gear chain: sector gear on the hinge shaft -> idler -> driver gear on the cam shaft ----
-T_S = 40;  T_I = 30;  T_D = 40;  BETA = VERT ? 157.5 : 67.5;     // teeth; both centre lines run at 67.5 deg (this angle times the first driver tooth to meet the idler exactly at the start of the lift)
+T_S = 40;  T_I = 30;  T_D = 40;  BETA = 67.5;     // teeth; both centre lines run at 67.5 deg (this angle times the first driver tooth to meet the idler exactly at the start of the lift)
 P_I = [X_H + (T_S+T_I)*M/2*cos(BETA), Y_H + (T_S+T_I)*M/2*sin(BETA)];
 CAM = [P_I[0] + (T_I+T_D)*M/2*cos(BETA), P_I[1] + (T_I+T_D)*M/2*sin(BETA)];     // cam shaft = driver gear centre
-ZG = 55;                               // z of the bottom of the re-arm gear layer (plate A is z 51..54)
+ZG = VERT ? 59 : 55;                               // z of the bottom of the re-arm gear layer (plate A is z 51..54)
 ZSH = 33;                              // the rest of the gear train sits this much further out than in v5
-S_TEETH = VERT ? [16:26] : [6:16];                      // sector gear teeth (local 54..144 deg)
-D_TEETH = VERT ? [4,5,6,7,8,9,10,11] : [34,35,36,37,38,39,0,1];     // driver gear teeth (local -54..9 deg): 8 teeth = 72 deg, exactly the 71 deg the arms need
-PAWL_P = VERT ? [-125, 55] : [-94, 39];  PAWL_TAIL = 30;   // ratchet pawl pivot and tail length
+S_TEETH = [6:16];                      // sector gear teeth (local 54..144 deg)
+D_TEETH = [34,35,36,37,38,39,0,1];     // driver gear teeth (local -54..9 deg): 8 teeth = 72 deg, exactly the 71 deg the arms need
+PAWL_P = VERT ? [X_H+13, Y_H+43] : [-94, 39];  PAWL_TAIL = 30;   // ratchet pawl pivot and tail length
 LR = 175;  ROLL_R = 6;  HINGE_X = -150;  IW = 90;  TAB = [45, 3];
 
 function smooth(u) = u<=0 ? 0 : (u>=1 ? 1 : 0.5-0.5*cos(180*u));
@@ -231,7 +231,7 @@ module p_gear_driver() difference() {                   // z 0..6 gear, hub to 1
 }
 // ratchet pawl: pivots on an M4 bolt through plates A and B at PAWL_P. The tip rests on the ratchet ring. The tail has a vertical hole for loose rod A.
 // The pawl nose is the valley of the ratchet ring (ring points r0 30.5, r1 36.5, hook 2.5 deg, valley at 27 deg), shrunk by 0.35 mm, so it sits in the tooth gap with the arms vertical.
-function ringpt(r,a) = [-138 + r*cos(a) - PAWL_P[0], 12 + r*sin(a) - PAWL_P[1]];
+function ringpt(r,a) = [X_H + r*cos(a) - PAWL_P[0], Y_H + r*sin(a) - PAWL_P[1]];
 NOSE = [for (p=[[30.5,27], [36.5,27-RING_HOOK], [36.5,18-RING_HOOK]]) ringpt(p[0], p[1]-(VERT ? PHI_END : 0))];   // cocked, the sector sits PHI_END (-3.6) deg past vertical, so the valley is 3.6 deg further round in space
 NOSE_BASE = (NOSE[1]+NOSE[2])/2;
 module p_pawl() difference() {
@@ -262,11 +262,17 @@ module p_rocker() difference() {                        // local frame = floor f
 }
 // ---- gear test jig: holds the sector gear, idler, driver gear and pawl at their real positions so the mesh can be tried by hand ----
 module p_gear_jig() translate([0,0,0]) linear_extrude(4) difference() {
-  hull() for (p=[[X_H,Y_H],P_I,[CAM[0],CAM[1]],PAWL_P]) translate([p[0]-X_H,p[1]-Y_H]) circle(r=10);
+  hull() for (p=VERT ? [[X_H,Y_H],P_I,[CAM[0],CAM[1]]] : [[X_H,Y_H],P_I,[CAM[0],CAM[1]],PAWL_P]) translate([p[0]-X_H,p[1]-Y_H]) circle(r=10);
   translate([0,0]) circle(d=6.6,$fn=32);                                   // hinge shaft (6 mm rod) under the sector gear
   translate([P_I[0]-X_H,P_I[1]-Y_H]) circle(d=4.6,$fn=32);                  // idler axle (4 mm rod)
   translate([CAM[0]-X_H,CAM[1]-Y_H]) circle(d=6.6,$fn=32);                  // cam shaft (6 mm rod) under the driver gear
-  translate([PAWL_P[0]-X_H,PAWL_P[1]-Y_H]) circle(d=4.6,$fn=32);            // pawl pivot (4 mm rod)
+  if (!VERT) translate([PAWL_P[0]-X_H,PAWL_P[1]-Y_H]) circle(d=4.6,$fn=32);   // pawl pivot (4 mm rod). In the vertical build the pawl pivot sits over the idler, so the pawl has its own jig
+}
+// pawl test jig (vertical build): the sector gear on the hinge rod, the pawl on its spacer, the cable post and the band pin. No idler, so nothing is in the pawl's way.
+module p_pawl_jig() linear_extrude(4) difference() {
+  hull() for (p=[[X_H,Y_H],PAWL_P,CABLE_G,BAND_H]) translate([p[0]-X_H,p[1]-Y_H]) circle(r=10);
+  circle(d=6.6,$fn=32);
+  for (p=[PAWL_P,CABLE_G,BAND_H]) translate([p[0]-X_H,p[1]-Y_H]) circle(d=4.6,$fn=32);
 }
 // ---- trip mechanism for the vertical concept ---------------------------------------------------------------------------
 // A 4 mm shaft lies along z just above the kill board and passes through both walls and plates A and B. The trip plate is clamped to it inside the tunnel.
@@ -295,8 +301,15 @@ module p_trip_arm_b() difference() {                           // z 0..6, tip ha
 // square to the radius), so the ring load runs along the pawl, there is no torque to jam it, and the nose lifts straight off the tooth when the pawl turns anticlockwise.
 // (The first print had the pivot almost in line with the radius: the nose swung along the ring and caught the next tooth.) The arm runs down to a flat foot that arm A pushes up from below.
 NOSE_SH = 0.6;                                                  // nose shrink (mm). 0.35 caught the neighbouring tooth between 6 and 8 deg of lift in the sweep test; 0.6 is clear all the way
-FOOT0 = [-86, 12];  FOOT_W = 28;                                // foot bottom-left corner in plate coordinates, as before, so arm A still reaches it
-FOOTR = FOOT0 - PAWL_P;                                         // the same point in the pawl's own frame
+// Release: the pawl turns anticlockwise to lift the nose. A 12 mm tail on the far side of the pivot carries a cable hole; a thin cable pulls it along its path (T_DIR),
+// and a rubber band from the same hole to a pin on the opposite side pulls it back. 12 degrees of lift is about 2.5 mm of cable.
+PAWL_TAILV = 12;
+TAIL_REL = -PAWL_TAILV * NOSE_BASE / norm(NOSE_BASE);           // tail end in the pawl frame, opposite the nose
+TAIL_W   = PAWL_P + TAIL_REL;                                    // in plate coordinates
+T_DIR    = [-TAIL_REL[1], TAIL_REL[0]] / PAWL_TAILV;             // unit direction the tail moves as the pawl lifts
+CABLE_G  = TAIL_W + 50 * T_DIR;                                  // guide post for the cable (the cable pulls the tail toward it)
+BAND_H   = TAIL_W - 25 * T_DIR;                                  // anchor pin for the return band
+SAFETY_P = TAIL_W + 6.5 * T_DIR;                                 // safety bolt sits just in the tail's way
 module p_pawl_v() difference() {
   union() {
     linear_extrude(4) difference() {
@@ -305,31 +318,35 @@ module p_pawl_v() difference() {
         hull() { translate(NOSE_BASE) circle(r=2,$fn=16); translate(ringpt(41,30.6)) circle(r=3.5,$fn=20); }   // neck: straight out from the nose to the arc
         for (a=[27:6:60]) hull() { translate(ringpt(41,a)) circle(r=3.5,$fn=20); translate(ringpt(41,a+6)) circle(r=3.5,$fn=20); }   // arc round the outside of the ring (1 mm clear of the tooth tips)
         hull() { translate(ringpt(41,66)) circle(r=3.5,$fn=20); circle(r=5); }
-        hull() { circle(r=5); translate(FOOTR + [8,2.5]) circle(r=2.5,$fn=16); }          // arm from the pivot to the foot
+        hull() { circle(r=5); translate(TAIL_REL) circle(r=4,$fn=24); }                   // tail
       }
       circle(d=4.4,$fn=24);
     }
-    translate([FOOTR[0],FOOTR[1],-3]) cube([FOOT_W,5,8]);                             // foot
   }
-  translate([FOOTR[0]+5,FOOTR[1]+2.5,-4]) cylinder(d=3.4,h=10,$fn=16);                // hole for the pawl's return band
+  translate([TAIL_REL[0],TAIL_REL[1],-1]) cylinder(d=1.6,h=6,$fn=12);                  // cable hole
+  translate(TAIL_REL*0.55 + [0,0,-1]) cylinder(d=3.2,h=6,$fn=16);                      // return band hole
 }
+module p_cable_post() difference() { cylinder(d=6,h=22,$fn=24); translate([0,0,-1]) cylinder(d=4.4,h=24,$fn=20); }   // on a 4 mm pin between plates A and B, wire passes round it
+module p_band_pin()   difference() { cylinder(d=7,h=10,$fn=24); translate([0,0,-1]) cylinder(d=4.4,h=12,$fn=20); }    // anchor for the return band, on a 4 mm pin
+module p_pawl_stub()  difference() { cylinder(d=8,h=8,$fn=24); translate([0,0,-1]) cylinder(d=4.4,h=10,$fn=20); }     // spacer on the pivot pin under the pawl
 // ---- plates ---------------------------------------------------------------------------------------------------------------
-module plate_hull() { if (VERT) translate([-290,-5]) square([282,110]); else translate([-215,-3]) square([270,288]); }   // vertical: covers the whole 157.5 deg chain (driver at x -235) and the wall screws
+module plate_hull() { if (VERT) translate([-182,-22]) square([130,172]); else translate([-215,-3]) square([270,288]); }   // vertical: covers the sector, idler, driver (y to 144), pawl and cable posts
 PLUNGER_BAND_D = [CAM[0]-10, CAM[1]+11];  // anchor pin for the plunger's return band (vertical concept), in plate D
 TRIP_BAND_A = [-62,-12];                 // anchor pin for the trip-plate return band (vertical concept), in plate A
-PAWL_LEG    = [PAWL_P[0]-10, PAWL_P[1]+8];   // hole for the fixed leg of the pawl torsion spring, in plate A
-ROD_HOLES = VERT ? [[-280,3],[-280,97],[-14,3],[-14,97],[-150,97]] : [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
+
+ROD_HOLES = VERT ? [[-176,-16],[-58,-16],[-176,144],[-58,144],[-58,60]] : [[-205,5],[45,5],[-205,272],[45,272],[-85,272]];
 WALL_SCR = [[-135,25],[-135,80],[-75,25],[-75,80],[-15,25],[-15,80]];
 module plate_holes(kind) {
   translate(CAM) circle(d=SBORE);
-  if (kind!="D") { translate([X_H,Y_H]) circle(d=SBORE); translate(P_I) circle(d=BORE); translate(PAWL_P) circle(d=4.4); }
+  if (kind!="D") { translate([X_H,Y_H]) circle(d=SBORE); translate(P_I) circle(d=BORE); if (!VERT || kind=="B") translate(PAWL_P) circle(d=4.4); }   // vertical: the pawl pivot is a stub from plate B only (it sits over the idler)
   if (kind!="A") { translate(P_P1) circle(d=BORE); translate(P_P2) circle(d=BORE); translate(P_P3) circle(d=BORE); translate(ANCH) circle(d=BORE); translate(P_GD) circle(d=ABORE+0.4); }
   if (kind=="A") for (p=WALL_SCR) translate(p) circle(d=3.4,$fn=16);
-  if (kind=="B") translate(VERT ? [FOOT0[0]+14,FOOT0[1]+11] : [PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13]) circle(d=4.4,$fn=24);          // safety pin (vertical: just above the foot)
+  if (kind=="B") translate(VERT ? SAFETY_P : [PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13]) circle(d=4.4,$fn=24);          // safety bolt (vertical: just in the way of the tail)
+  if (VERT && kind!="D") { translate(CABLE_G) circle(d=4.4,$fn=20); translate(BAND_H) circle(d=4.4,$fn=20); }
   for (p=ROD_HOLES) translate(p) circle(d=6.4,$fn=24);
   if (VERT && kind!="D") translate(TRIP) circle(d=4.6,$fn=20);                   // trip shaft (vertical concept)
   if (VERT && kind=="D") translate(PLUNGER_BAND_D) circle(d=3.4,$fn=16);
-  if (VERT && kind=="A") { translate(TRIP_BAND_A) circle(d=3.4,$fn=16); translate(PAWL_LEG) circle(d=1.6,$fn=12); }
+
 }
 module plate(kind) { linear_extrude(3) difference() { offset(r=6) offset(delta=-6) intersection() { plate_hull(); if (kind=="D" && !VERT) translate([-215,45]) square([270,250]); }  plate_holes(kind); } }
 module plate_c2d() difference() {                       // bracket on the outside of the -z wall: holds the cam shaft end, stop disc and plunger guide
@@ -542,7 +559,7 @@ module w_rods() {
   translate([CAM[0]+LUG_X,yb,-57]) rotate([-90,0,0]) cylinder(d=3,h=ytb-yb,$fn=12);
 }
 t_rod = 0;
-module w_safety() translate(VERT ? [FOOT0[0]+14,FOOT0[1]+11,56] : [PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13,56]) cylinder(d=4,h=25,$fn=20);   // M4 x 25 bolt through plate B, just over the pawl tail
+module w_safety() translate(VERT ? [SAFETY_P[0],SAFETY_P[1],ZG+1] : [PAWL_P[0]+PAWL_TAIL,PAWL_P[1]+13,56]) cylinder(d=4,h=25,$fn=20);   // M4 x 25 bolt through plate B, just over the pawl tail
 module assembly(t=0) {
   color("silver")    w_walls();
   color("lightblue") w_roof();
@@ -604,6 +621,10 @@ else if (part=="hammer_bar")  p_hammer_bar();
 else if (part=="band_post")   p_band_post();
 else if (part=="mount_plate") p_mount_plate();
 else if (part=="gear_jig")    p_gear_jig();
+else if (part=="pawl_jig")    p_pawl_jig();
+else if (part=="cable_post")  p_cable_post();
+else if (part=="band_pin")    p_band_pin();
+else if (part=="pawl_stub")   p_pawl_stub();
 else if (part=="pawl_spacer") p_pawl_spacer();
 else if (part=="plate_A")     plate("A");
 else if (part=="plate_B")     plate("B");

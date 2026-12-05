@@ -4,7 +4,7 @@ Source: `vertical_hammer.scad`. Export with `./export_vh.sh` (files `stl/vh_*.st
 
 ## Layout (model frame: x across, y out from the board, z up the tunnel)
 - Tunnel inside faces: x -150 to -62, y 6 to 94. Entrance open at the bottom (z -255). Closed top wall z 45 to 51. Gear layer above it from z 55.
-- **Hinge shaft: 6 mm rod, vertical, at (-138, 16).** The old model had y = 12. The arm hub is 9 mm in radius, so at y = 12 it cut 3 mm into the board as it turned (the sweep found this). At y = 16 it clears the board by 1 mm. **The gear chain, pawl and plate holes in `squirrel_trap.scad` all need moving +4 in y to match.** Not done yet.
+- **Hinge shaft: 6 mm rod, vertical, at (-138, 16).** The old model had y = 12. The arm hub is 9 mm in radius, so at y = 12 it cut 3 mm into the board as it turned (the sweep found this). At y = 16 it clears the board by 1 mm. `squirrel_trap.scad` now builds with `Y_H = 16` when `VERT=true`, and the whole gear layer follows it (see `PAWL_RELEASE.md`).
 - The sector gear sits on the shaft above the top wall, as before.
 
 ## Hammer
@@ -24,10 +24,10 @@ The bar and arms sweep the whole cross-section at z -42 to 28. The bait dish is 
 ## Trip: bait lever
 - A dish 26 mm across at (x -100, y 48, z 37) on a lever that pivots on a 4 mm pin along x at (y 14, z 40). Two ears hung from the top wall carry the pin (`vh_baitlever.stl`, `vh_baitears.stl`).
 - A tug on the bait pulls the dish down. 6 mm of dish travel is a 10 degree turn.
-- The lever's tail goes up through a slot in the top wall (about 8 x 14 mm at x -100, y 8 to 22) and ends in a 1.6 mm cable hole at z 53, in the 4 mm gap under the gear layer.
-- A thin cable (0.8 mm wire or Dyneema) runs flat in that gap to the pawl foot. The tail is only 13 mm long, so 10 degrees gives about 2.3 mm of cable travel. That works if the pawl foot is about 12 mm from the pawl pivot (about 11 degrees of pawl lift lifts the nose clear of a 6 mm tooth). The pawl tail must be short.
-- Trigger force comes from the pawl return spring, not the lever. A light spring means a hair trigger. Set it by test with the sock of sand, not with an animal.
-- A safety pin through the top wall just over the tail blocks the lever. Keep it in while you handle the trap.
+- The cable is attached to the lever arm at y = 30 through a vertical 1.6 mm hole. It goes straight up through a 3 x 10 mm slot in the top wall (x -101.5 to -98.5, y 25 to 35), then runs flat under the upper plate to the cable post and on to the pawl. The cable path and the pawl are in `PAWL_RELEASE.md`.
+- The pull on the arm at y = 30 (16 mm from the pivot) is 16 x 0.175 rad = 2.8 mm. The pawl needs under 1 mm.
+- Trigger force comes from the pawl return band. A light band means a hair trigger. Set it by test with the sock of sand, not with an animal.
+- A safety bolt through the upper plate sits in the way of the pawl tail. Keep it in while you handle the trap.
 
 ## Checks run (OpenSCAD volumes in mm3, hammer swept from -3.6 to 80 degrees)
 | Hammer against | Result |
@@ -38,7 +38,6 @@ The bar and arms sweep the whole cross-section at z -42 to 28. The bait dish is 
 | Stop pins | 0.6 at 74.7 (facet noise), 11.3 at 75.5, 57 at 77: the pins stop it |
 
 ## Not checked or not built
-- The pawl release cable and the pawl foot position. The pawl for this chain angle (67.5 deg) is also unchecked: the version I swept is for 157.5 deg.
 - The strike energy. A rubber-band or spring drive for the hammer fall is not designed. The old TEST rig used a light rubber-band hammer.
 - Whether a squirrel will pull on a bait dish hard enough. A treadle is not workable in an upright tunnel (the animal grips the walls, so there is no floor load), so this is a guess to test with bait, not a settled design.
 - Dynamics: peak force on the stop pins and the shaft, and what the arm hub's printed grub-screw seat will take. Use a steel shaft with a flat for the grub screw.

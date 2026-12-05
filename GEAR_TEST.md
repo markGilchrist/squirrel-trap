@@ -1,6 +1,8 @@
 # First print: gear test
 
-> **Update (vertical build):** the first print's pawl stuck. The sweep test in `PAWL_V2.md` found the cause: the pivot sat almost in line with the tooth radius, so the nose swung *along* the ring and caught the next tooth. `stl/pawl_v.stl`, `stl/ratchet_ring.stl`, `stl/gear_sector.stl` and `stl/gear_jig.stl` are regenerated for the vertical layout (chain at 157.5 degrees). The text below is the original procedure and still applies, but print the new files, and put the pawl pivot rod in the new jig hole (above the sector gear).
+> **Update (latest):** the upright-tunnel build is back at the 67.5 degree chain, so your first-print sector, idler and driver are right again. Use `stl/pawl_v.stl`, `stl/pawl_spacer.stl`, `stl/pawl_jig.stl` (new: tries the pawl without the idler in the way) and the ring. See `PAWL_RELEASE.md`.
+
+> **Earlier update (vertical build):** the first print's pawl stuck. The sweep test in `PAWL_V2.md` found the cause: the pivot sat almost in line with the tooth radius, so the nose swung *along* the ring and caught the next tooth. `stl/pawl_v.stl`, `stl/ratchet_ring.stl`, `stl/gear_sector.stl` and `stl/gear_jig.stl` are regenerated for the vertical layout (chain at 157.5 degrees). The text below is the original procedure and still applies, but print the new files, and put the pawl pivot rod in the new jig hole (above the sector gear).
 
 Prints: `stl/gear_sector.stl`, `stl/ratchet_ring.stl` (glue it onto the three lugs of the sector gear), `stl/gear_idler.stl`, `stl/gear_driver.stl`, `stl/pawl_v.stl` (or `legacy/stl/pawl.stl`, the earlier version with the same nose), `stl/pawl_spacer.stl` (a 6 mm tube), `stl/gear_jig.stl`.
 

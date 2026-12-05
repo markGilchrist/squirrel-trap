@@ -57,3 +57,6 @@ Reuse: the idler is unchanged. The **driver** teeth set is the same 8 teeth, so 
 `squirrel_trap.scad` now sets `BETA`, `S_TEETH`, `D_TEETH` and `PAWL_P` from `VERT`: `VERT=true` gives the 157.5 degree chain, the new sector teeth and the v2 pawl (see `PAWL_V2.md`); `VERT=false` is unchanged. `export_stls.sh` already builds with `VERT=true`, so `stl/` and `dxf/` are regenerated. The idler and driver prints are unchanged. The sector gear and ring need reprinting. The plates move because the cam shaft moved.
 
 Not yet consistent in this build: the stop disc, plunger, escapement train and push rod B (they follow the cam shaft), and the world assembly (still the horizontal test rig).
+
+## Superseded
+The 157.5 degree chain above is no longer used. The upright tunnel with a vertical hinge goes back to 67.5 degrees with the gears flat on top of the housing. See `PAWL_RELEASE.md`.

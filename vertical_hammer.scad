@@ -32,7 +32,8 @@ PIN_XY = [HX + sqrt(PIN_R*PIN_R+PIN_LAT*PIN_LAT)*sin(PHI_PIN), HY + sqrt(PIN_R*P
 BL_X = -100;                            // lever sits at this x, 6 mm wide
 BL_PIV = [14, 40];                      // pivot in (y, z): 4 mm pin along x
 BL_CUP = [48, 37];                      // bait dish centre in (y, z)
-BL_TAIL_TOP = 53;                       // cable hole height (the gap under the gear layer is z 51..55)
+BL_CABLE_Y = 30;                        // the cable goes up from a hole in the arm at this y, through a slot in the top wall (3 x 10 mm at x -100, y 25..35)
+SLOT = [[BL_X-1.5,25],[3,10]];          // slot in the top wall: x0,y0 and size
 
 module grub() rotate([0,90,0]) cylinder(d=2.9, h=14, $fn=16);   // along +x from the hub centre
 
@@ -69,13 +70,12 @@ module p_vh_baitlever() difference() {
   union() {
     translate([-3,0,0]) rotate([90,0,90]) linear_extrude(6) union() {                 // x -3..3, local (y,z)
       hull() { translate(BL_PIV) circle(r=6); translate([BL_CUP[0]-8,BL_CUP[1]-3]) square([4,6]); }   // arm to the dish
-      hull() { translate(BL_PIV) circle(r=6); translate([BL_PIV[0]-3,BL_TAIL_TOP-1]) square([6,1]); } // tail
     }
     translate([0,BL_CUP[0],BL_CUP[1]-3]) cylinder(d=26, h=3);                          // dish floor
     translate([0,BL_CUP[0],BL_CUP[1]]) difference() { cylinder(d=26, h=3); translate([0,0,-1]) cylinder(d=20, h=5); }   // rim
   }
   translate([-5,BL_PIV[0],BL_PIV[1]]) rotate([0,90,0]) cylinder(d=4.4, h=10, $fn=20);   // pivot pin
-  translate([-5,BL_PIV[0],BL_TAIL_TOP-4]) rotate([0,90,0]) cylinder(d=1.6, h=10, $fn=12); // cable hole
+  translate([0,BL_CABLE_Y,BL_PIV[1]-5]) cylinder(d=1.6, h=14, $fn=12);               // cable hole, vertical, through the arm
 }
 module p_vh_baitears() difference() {                     // two ears hung from the top wall that carry the lever pin; the lever sits between them
   for (x=[BL_X-7.5, BL_X+3.5]) translate([x,BL_PIV[0]-8,BL_PIV[1]-8]) cube([4,16,ZTOP-(BL_PIV[1]-8)]);
