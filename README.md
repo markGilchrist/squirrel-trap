@@ -74,6 +74,8 @@ Print a stage, make it work, then print the next. Stage 1 is the gear test (`GEA
 
 ## Legal and approval notes (England)
 
+See `APPROVED_TRAPS.md` for the list of spring traps approved for grey squirrels. Our trap is not on it.
+
 - Spring traps generally have to be approved under the Spring Traps Approval Order (the Pests Act 1954). A new self-resetting trap would need its own approval, tested to the AIHTS standard. Retrofitting our mechanism onto an approved trap would make a new trap in the same way.
 - The NZ AutoTraps AT220 is covered by NZ patents 731472 and 787583. The international application is listed as ceased, with no UK or European filings found. This is not legal advice: confirm with a patent attorney.
 - Until approval, treat this as a bench rig.
