@@ -33,6 +33,21 @@ The picture is an assembly sketch. The skein is the tan bar; block A (left) has 
 | Glycerine or silicone rubber lube | Skein lubricant |
 | Pencil, tape, spirit level (phone app) | Marking and levelling |
 
+## Rubber to buy (nothing in stock yet)
+
+Do not wait for ideal rubber. The first run only has to tell us how much energy and torque a real skein gives, and it will do that for any rubber. Prices below come from search listings, not orders; check delivery times, because several cheap sellers ship from China.
+
+| Option | What to look for | Skein for the jig | Notes |
+|---|---|---|---|
+| **Solid square catapult band, 6 mm** | "6 mm solid square catapult elastic", natural latex, on eBay UK and catapult shops | 3 laps (6 strands) of 250 mm, about 50 g | Easiest to start with: few strands, thick and strong. Fewer breaking turns than thin strip |
+| **Latex catapult or surgical tubing, 3 x 6 mm** | "natural latex surgical tubing 3 x 6 mm", 5 m listed at about £7.88 plus postage | 5 laps (10 strands), about 50 g | Hollow, so it behaves differently from solid strip; use it to compare, not as the final answer |
+| **Model aircraft rubber strip, 1/8 in (3 mm)** | A free flight model shop (for example Arthur Williams, Wheelspin Models). Ask whether they sell loose strip | 10 laps (20 strands), about 50 g | The best energy store of the three, and the one the 1,000 J/kg figure is based on. I could not confirm a UK supplier of loose strip, so email a model shop |
+| **Large office rubber bands** (natural rubber, loops) | A bag of about 500 g of the biggest natural rubber bands | Chain loops in parallel to 250 mm | Cheapest and quickest for a rough first torque curve tonight. Poor consistency; do not use for the stress-relaxation test |
+
+Buy about 200 g of whichever you pick so you can break one skein (test 1) and keep another for tests 2 and 3. If you can, order the 6 mm solid square and the model aircraft strip and compare them.
+
+Avoid flat exercise bands (for example TheraBand), which are far too thick and wide for this.
+
 ## Build
 
 1. The shafts turn freely in the printed 6.4 mm bores; ream the bores if they bind and grease them lightly with PTFE or silicone grease.
@@ -53,7 +68,7 @@ The winding direction is counter-clockwise looking from the skein back toward bl
 3. Weigh the skein (to 0.1 g). Record the mass. Lube it with glycerine.
 4. Slip the loop ends over the two hook pins.
 
-A 10-lap, 250 mm skein of 3 mm strip weighs about 50 g. Strands scale with mass: the trap's 30-reset skein is about six times this.
+A 10-lap, 250 mm skein of 3 mm strip weighs about 50 g (see the table above for the other rubbers). Strands scale with mass: the trap's 30-reset skein is about six times this.
 
 ## Test 1: breaking turns (sacrificial skein, with a screen)
 
