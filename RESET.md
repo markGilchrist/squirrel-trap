@@ -17,13 +17,17 @@ So **releasing the hammer needs about 9 degrees of pawl lift, not 3**. The 3 deg
 ## Why a lobe on the ring does not work
 Idea: a raised rim on the ring lifts the pawl and holds it clear for the whole fall. It fails on geometry. Any point of the pawl sits over ring angle (its space angle + 3.6 + fall angle). The pawl body spans about 40 degrees and the ring ends at 108, so by the end of the fall nothing of the ring is under the pawl except the nose itself. A lobe can only hold the pawl for the first part of the fall.
 
-## Proposed design: over-centre latch plus a closing wedge
-1. **Over-centre return band.** Move the band anchor so the band's line of action crosses the pawl pivot at about 5 degrees of lift. Below that the band pulls the pawl onto the ring. Above it, the band pulls it open against a stop at about 12 degrees. A tug past 5 degrees snaps the pawl fully open and it stays open whether or not the animal keeps pulling. No timing is involved.
-2. **Pawl stays open for the fall and the whole re-arm.** The nose never clicks over teeth, which also removes the nose-skipping risk.
-3. **Closing wedge on the ring.** A thin ramp fixed to the ring, outside the pawl arc, reaches the open pawl near the end of the lift and pushes it back past the 5 degree centre. The band then seats it in the valley, and the hammer settles on it using the 3.6 degree overshoot already built in. This is the "reset when the hammer is lifted" event. The cable goes taut again at the same moment and pulls the bait dish back up.
+## First proposal, withdrawn: over-centre band plus closing wedge on the ring
+The over-centre band is fine (the band anchor goes on the nose side of the pivot, so the pawl snaps open past about 6 degrees). The closing wedge is not, on paper:
+- **Opening is blocked.** To push the open pawl closed, the wedge has to sit outside the pawl arc. At the cocked position it is then 1 to 2 mm from the arc, and the pawl opens by about 5 mm at the nose end, so the pawl cannot open.
+- **It cannot be one-way.** The wedge is fixed to the ring, so on the fall it sweeps back across the open pawl and pushes it shut onto the teeth, which is the failure this is meant to prevent.
+- **Packaging.** Any tab that carries the wedge out to r = 50 or more sweeps through the pawl hub (r up to 50 at 73 degrees) and the tail (r = 53 at 83 degrees).
+A kicker on the clockwork cam shaft has the same trouble: its arc would run through the pawl pivot.
 
-## Still to settle
-- Band anchor position and band force for the over-centre point. A weak band means a hair trigger. Tune with the sock of sand, not an animal.
-- Wedge angle and radius, and a check that the wedge clears the arc at rest and during the fall.
-- Open stop for the pawl at about 12 degrees, and the cable then has to stay slack enough not to hold it.
-- Safety: the safety bolt must still block the tail when the pawl is closed. Check it does not also jam the open position.
+## Proposed design now: hold-open latch released by the ring at the end of the lift
+1. **Pawl** as now, with an open stop at about 12 degrees and the ordinary return band (no over-centre needed).
+2. **Latch:** a small sprung hook on plate B that snaps over the pawl tail when the pawl is open past about 9 degrees and holds it there. The pawl stays open for the whole fall and the whole re-arm, so the nose never clicks over teeth.
+3. **Release:** a flange on the top of the ring, in a thin layer above the pawl (z 69 to 71, over the pawl's top face), carries a pin that reaches the latch's release finger exactly as the hammer arrives at cocked. The latch lets go, the band seats the pawl in the valley, and the cable goes taut and pulls the bait dish back up. That is the reset.
+4. **One-way by position:** at cocked the pin sits against the finger and holds the latch off. The first fraction of a degree of the fall moves it clear, and the latch snaps over the tail. On the fall the pin then moves away from the finger, so it only meets it again on the way back up.
+
+Risks to check: the latch must catch the tail within a millisecond or so of the pin moving clear (the pawl takes roughly 8 ms to drop, an estimate); the flange layer is only about 2 mm thick and the safety bolt currently reaches down to z 70; a latch that misses leaves the pawl free to catch a tooth mid-fall.
