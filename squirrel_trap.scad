@@ -330,7 +330,7 @@ module p_wall_a(plus=false) {            // plus: the +z wall (plate A on its ou
     if (plus) for (p=WALL_SCR) translate([p[0],p[1],6.01]) cylinder(d=2.6,h=8,center=true,$fn=12);              // plate A screw pilots, outer face
     else for (p=[[-135,40],[-135,80],[-70,40],[-70,80]]) translate([p[0],p[1],-0.01]) cylinder(d=2.6,h=8,center=true,$fn=12);   // plate C pilots, outer face
   }
-  translate([-150,0,0]) difference() { cylinder(d=12,h=6); translate([0,0,-1]) cylinder(d=BORE,h=8,$fn=32); }   // hinge lug
+  if (!VERT) translate([-150,0,0]) difference() { cylinder(d=12,h=6); translate([0,0,-1]) cylinder(d=BORE,h=8,$fn=32); }   // floor hinge lug (horizontal build only)
 }
 module p_wall_b() {
   difference() {
