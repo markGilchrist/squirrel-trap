@@ -224,7 +224,7 @@ module p_standoff(l=16) difference() {                  // replaces an M6 thread
 module p_gear_idler() compound_plain();
 module compound_plain() gear(T_I, BORE);
 module p_gear_driver() difference() {                   // z 0..6 gear, hub to 12. Fixed to the cam shaft with a grub screw.
-  union() { linear_extrude(GT) gear_part2d(T_D, D_TEETH, SBORE, [34,1]); cylinder(d=16, h=12); }
+  union() { linear_extrude(GT) gear_part2d(T_D, D_TEETH, SBORE, [D_TEETH[0], D_TEETH[len(D_TEETH)-1]]); cylinder(d=16, h=12); }
   translate([0,0,-1]) cylinder(d=SBORE, h=14, $fn=32);
   translate([0,0,8]) grub(0);
 }
@@ -452,6 +452,15 @@ module p_safety_tag() difference() {                                            
 module hanger2d() hull() { circle(d=12); translate([LR,0]) circle(d=12); }
 module p_hanger2d() difference() { hanger2d(); circle(d=4.4); translate([LR,0]) circle(d=4.4); }
 
+// ---- tree base plate: the trap stands off the -z wall on four 10 mm printed standoffs (so the shaft ends clear the plate) ----
+BASE_X = [-200, 160];  BASE_Y = [-15, 115];  STRAP_X = [-175, -60, 50, 140];
+module base_plate2d() difference() {
+  translate([BASE_X[0],BASE_Y[0]]) offset(r=6) offset(delta=-6) square([BASE_X[1]-BASE_X[0], BASE_Y[1]-BASE_Y[0]]);
+  for (p=[[-135,40],[-135,80],[-70,40],[-70,80]]) translate(p) circle(d=3.4,$fn=16);                       // match the -z wall pilots (M3 into the wall through a 10 mm standoff)
+  for (x=STRAP_X) for (y=[BASE_Y[0]+14, BASE_Y[1]-14]) translate([x-12.5,y-2.5]) square([25,5]);        // strap slots (ratchet strap or cable ties)
+  for (x=[-190,150]) for (y=[0,100]) translate([x,y]) circle(d=4.4,$fn=20);                              // screw holes for fixing to a post
+}
+
 // ---- world-placed groups (used by the assembly and the fit checks) --------------------------------------------------------
 module at(p, z, rz=0) translate([p[0],p[1],z]) rotate([0,0,rz]) children();
 module w_walls()  { for (s=[-1,1]) translate([0,0,s>0?45:-51]) { p_wall_a(plus=(s>0)); p_wall_b(); } }
@@ -594,6 +603,7 @@ else if (part=="plate_A")     plate("A");
 else if (part=="plate_B")     plate("B");
 else if (part=="plate_D")     plate("D");
 else if (part=="plate_C")     p_plate_c();
+else if (part=="base_plate_2d") base_plate2d();
 else if (part=="plate_A_2d")  projection() plate("A");
 else if (part=="plate_B_2d")  projection() plate("B");
 else if (part=="plate_D_2d")  projection() plate("D");

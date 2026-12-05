@@ -58,7 +58,7 @@ Print a stage, make it work, then print the next. Stage 1 is the gear test (`GEA
 ## Not designed yet
 
 - **Kill board and its attachment** to the walls (a 6 mm ply or acrylic sheet is the plan). The walls no longer carry the floor hinge lugs.
-- **Tree or post bracket.** The old `mount_plate` is in `legacy/`.
+- **Tree or post bracket.** A base plate outline is in `dxf/base_plate_2d.dxf`; see `COMPACT.md`. The old `mount_plate` is in `legacy/`.
 - **Weather cover and entrance** (red squirrel exclusion).
 - **Sensors and LoRaWAN** unit: proposed in `SENSORS.md` (strike, re-arm, cycle count, battery, tilt); not built.
 - **Lighter clockwork.** The 270 mm plates and the train are heavy for a trunk mount.
@@ -82,5 +82,6 @@ Print a stage, make it work, then print the next. Stage 1 is the gear test (`GEA
 
 - `squirrel_trap.scad` is the parametric model. `VERT=true` builds the post-mounted trap, `VERT=false` the legacy horizontal one. `vertical_concept.scad` is a rough 3D layout, not printable.
 - `stl/`, `dxf/` are the post-mounted parts, `legacy/` the earlier horizontal version and its own README.
+- `COMPACT.md` is the layout study for a box the size of the tunnel and a tree base plate.
 - `SENSORS.md` is the sensor and LoRaWAN spec, written against the RemoteTrappingServer.
 - `PARTS.md` lists what to print, cut and buy. `GEAR_TEST.md` is the first-print test.

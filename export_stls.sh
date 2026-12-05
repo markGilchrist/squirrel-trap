@@ -13,7 +13,7 @@ hammer_arm hammer_bar band_post
 wall_a wall_a_plus wall_b rear_wall roof_rear roof_mid roof_front
 safety_tag
 pin standoff"
-MAIN_DXF="plate_A_2d plate_B_2d plate_D_2d"
+MAIN_DXF="plate_A_2d plate_B_2d plate_D_2d base_plate_2d"
 LEGACY="floor_a floor_b rocker cam_floor roller mount_plate pawl"
 LEGACY_DXF="plate_A_2d plate_B_2d plate_C_2d plate_D_2d hanger_2d"
 for p in $MAIN; do echo "stl/$p.stl"; openscad -q -D VERT=true -D "part=\"$p\"" -o "stl/$p.stl" squirrel_trap.scad; done
