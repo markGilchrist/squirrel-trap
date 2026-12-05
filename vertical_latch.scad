@@ -24,11 +24,11 @@ LV_HEAD = [[-134.3, -128], [8, 15]];               // widened under the pin
 LV_PAD  = [[-128, -116], [8, 27]];                 // pad: 12 x 19 mm, outside the circle swept by the hub
 LV_STROKE = 2.5;                                   // pin travel when the pad is pressed to its stop (the release needs 2.0)
 LV_ANG = atan(LV_STROKE / (LP_PW[0] - LV_AX[0]));  // lever angle at the stop
-POCKET = [[-148.6, -115], [7.9, 27.1], [-55, -44]]; // pocket in the foot plate that the lever lies in (x, y, z)
+POCKET = [[-148.6, -115], [7.9, 27.1], [-53.5, -44]]; // pocket in the foot plate that the lever lies in (x, y, z)
 module p_vh_floor2() difference() {                 // foot plate thickened to 11 mm so the lever can swing down inside it
   union() { p_vh_foot(); translate([TX0,TY0,-55]) cube([49,24,5.01]); }
   translate([POCKET[0][0],POCKET[1][0],POCKET[2][0]]) cube([POCKET[0][1]-POCKET[0][0],POCKET[1][1]-POCKET[1][0],POCKET[2][1]-POCKET[2][0]+1]);
-  translate([-121,17,POCKET[2][0]-1]) cylinder(d=4.4, h=3, $fn=20);                // spring seat under the pad
+  translate([-121,17,POCKET[2][0]-0.01]) cylinder(d=4.4, h=0.8, $fn=20);                // spring seat: a 0.8 mm recess in the pocket floor
 }
 module p_vh_lever() {                               // print flat. The flexure neck is only 0.8 mm thick: print it with the layers running along the beam
   difference() {

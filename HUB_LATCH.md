@@ -27,4 +27,5 @@ Replaces the bar catch (`BAR_CATCH.md`, `vertical_catch.scad`), which is kept fo
 - **Force needed:** the pad has no spring calculated. Pin friction, the spring under the pad and the weight of the squirrel are untested. Whether the squirrel actually steps on a 12 × 19 mm pad beside the hinge is unknown.
 - **Pin tilt:** the pin leans 9.5° as the lever goes down; it needs about 0.2 mm of play in the hole.
 - **Overshoot:** a hand lift past the cocked angle would carry the hole past the pin, which then rests under the arm's flat face. The clockwork must stop at −3.6°.
+- **Pocket floor:** the lever pocket now stops 1.5 mm above the plate bottom (it went right through before).
 - **Foot plate:** it is 11 mm thick, so the lower arm and bar sit 5 mm higher than the original plate if the whole assembly is not lowered.
