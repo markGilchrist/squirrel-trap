@@ -1,8 +1,8 @@
 // All-steel lift-to-release trap for the vertical tunnel (millimetres). Sheet 3 mm, hammer 4 x 25 mm flat, 6 mm shaft. Built on vertical_lift.scad (same hammer, shaft and frame).
 //   BASE    one bent sheet: back plate against the board, a shelf under everything, and two hinge uprights. Welded or riveted: shaft, stop pin, anchor stud.
-//   PLATE   the trip plate, one flat sheet, hinged at the roof end on a 3 mm pin, level with the floor. It has a notch in its edge. The notch wall is the catch wall.
+//   PLATE   the trip plate, one flat sheet, hinged at the BOARD end on a 3 mm pin, level with the floor. It has a notch in its edge. The notch wall is the catch wall.
 //           The lug sits in the notch, 1 mm below the plate top, and the drive load goes into the notch wall.
-//           Weight on the plate tips its free end down about 7 mm, the wall drops 1.5 mm below the lug, and the drive spring slams the bar shut.
+//           Weight on the plate tips its free end down about 2 mm, the notch wall drops 1.5 mm below the lug, and the drive spring slams the bar shut.
 //   The hammer turns on the shaft and does NOT slide: it sits between two collars. The lug is 1 mm proud of the plate top, so the PLATE gets out of its way.
 //   After the strike the plate rises until it touches the lug and then rides on it (1 mm below flush under the lug). Turning the bar back, the lug reaches the notch
 //   and the plate springs up behind it, so the notch wall is in front of the lug again. Set. No seat, no axial spring.
@@ -17,10 +17,10 @@ POCKET = [-7.0, 3.1];  POCKET_R = [LUG_R-4.7, LUG_R+4.7];
 SHAFT_Z = [-62, 44];
 RIDE = 1.0;
 SH = [-62, -59];                              // shelf
-Y_PV = 61;  Z_PV = -45.5;                     // plate hinge pin, along x
-PL_X = [-146.5, -101.5];  PL_Y = [9.5, 58];   // plate
-PL_ANG = 8;                                   // tipped by 8 deg (the notch wall drops 1.5 mm, the free end 7.2 mm)
-module plate_at(p=0) translate([0,Y_PV,Z_PV]) rotate([p*PL_ANG,0,0]) translate([0,-Y_PV,-Z_PV]) children();
+Y_PV = 11.5;  Z_PV = -45.5;                   // plate hinge pin, along x, at the BOARD end
+PL_X = [-146.5, -101.5];  PL_Y = [14, 61];   // plate
+PL_ANG = 2.3;                                 // tipped by 2.3 deg: the notch wall drops 1.5 mm at its near edge and the free end only 2 mm
+module plate_at(p=0) translate([0,Y_PV,Z_PV]) rotate([-p*PL_ANG,0,0]) translate([0,-Y_PV,-Z_PV]) children();
 NOTCH_Y = [45.2, 54.7];
 SEAT = [[-147,-137.6],[45.4,54.5]];
 
@@ -29,7 +29,7 @@ module m_base() {
     union() {
       translate([-150,6,SH[0]]) cube([58,58,T]);                                  // shelf
       translate([-150,6,SH[0]]) cube([58,T,18]);                                  // back plate, up to z -44 so the legs pass over it
-      for (x=[-150,-106]) translate([x,58.5,SH[0]]) cube([T,5.5,19]);              // hinge uprights to z -43
+      for (x=[-150,-106]) translate([x,9.5,SH[0]]) cube([T,3.8,19]);              // hinge uprights to z -43
     }
     for (x=[-118,-98]) translate([x,0,-53]) rotate([-90,0,0]) cylinder(d=5.5, h=20, $fn=16);   // screws through the board
     translate([HX,HY,SH[0]-1]) cylinder(d=POST_D, h=T+2);                                      // shaft hole (shaft is welded in)
@@ -41,7 +41,7 @@ module m_base() {
 module m_plate() difference() {
   union() {
     translate([PL_X[0],PL_Y[0],-47]) cube([PL_X[1]-PL_X[0], PL_Y[1]-PL_Y[0], T]);
-    for (x=[[-146.5,-141],[-112,-107]]) translate([x[0],PL_Y[1]-0.01,-47]) cube([x[1]-x[0], 64-PL_Y[1]+0.01-0.5, T]);   // hinge ears
+    for (x=[[-129,-123],[-112,-107]]) translate([x[0],9.5,-47]) cube([x[1]-x[0], PL_Y[0]-9.5+0.01, T]);   // hinge ears, towards the board
   }
   translate([-160,Y_PV,Z_PV]) rotate([0,90,0]) cylinder(d=3.2, h=70, $fn=16);                        // pin hole through the ears
   translate([HX,HY,-48]) cylinder(d=14, h=6);                                                         // clearance round the shaft and its collar
