@@ -1,4 +1,6 @@
-// Lift-to-release trap for the vertical tunnel (millimetres). The hammer SLIDES on its hinge post as well as swinging.
+// Lift-to-release trap for the vertical tunnel (millimetres). The hammer SLIDES on its hinge shaft as well as swinging.
+//   STEEL HAMMER: one strip of 4 x 25 mm flat, profiled and bent into a U. The web is the killing bar (25 wide, 70 tall) and the two legs are the arms.
+//   Each leg has a 6.4 mm hole, so the hammer is pinned to the hinge shaft in two places, one at the bottom and one at the top. The shaft is a 6 mm steel rod.
 //   - A compression spring above the hub pushes the hammer DOWN the post (about 8 N).
 //   - A skein or spring (not modelled yet) drives the swing. Two hooks are modelled: one on the arm, one on the base.
 //   - A lug under the arm drops into a recess in the floor at the cocked angle. The catch wall takes the drive load across a 2.5 x 8 mm face. No pin takes it.
@@ -13,8 +15,8 @@ $fn = 40;
 
 FL_X = [-150, -92];  FL_Y = [6, 60];  FL_Z = [-62, -44];       // floor plate, top at z -44
 SKIN = -45.8;                                                       // underside of the top skin over the cavities
-// ---- post and hammer travel ----
-POST_D = 6;  HEAD_D = 7.4;  LIP_Z = -20;  CAP_Z = [-23, -20];     // cap sits against the lip; the spring runs from the hub top to the cap
+// ---- shaft and hammer travel ----
+POST_D = 6;
 RIDE = 2.5;  LIFT = 2.8;                                           // hammer height above the set position: riding on the floor, and lifted clear by the rocker
 // ---- lug and recess (in the arm's own frame: x tangential, y radial) ----
 LUG_R = 34;  LUG_T = 6;  LUG_L = 8;  LUG_Z = [-46.5, -42];
@@ -30,13 +32,10 @@ module rocker_at(p=0) translate([XPV,0,ZPV]) rotate([0,p*RK_ANG,0]) translate([-
 module hook_peg(x,y) translate([x,y,-44.01]) { cylinder(d=5, h=18); translate([0,0,18]) cylinder(d=8, h=2); }
 ANCHOR = [-96, 62];
 
-module post() translate([HX,HY,-44.01]) {
-  cylinder(d=POST_D, h=LIP_Z+44.01);
-  difference() {
-    translate([0,0,LIP_Z+44.01]) { cylinder(d=HEAD_D, h=1.2); translate([0,0,1.2]) cylinder(d1=HEAD_D, d2=POST_D-0.6, h=4); }
-    translate([-5,-0.8,LIP_Z+44.01-1]) cube([10,1.6,8]);
-  }
-}
+SHAFT_Z = [-54, 44];                                                // 6 mm steel rod, pressed 10 mm into the floor and ending in the roof
+COLLAR_Z = [38, 41];                                                // collar or E-clip on the shaft, the top seat of the spring
+module shaft() translate([HX,HY,SHAFT_Z[0]]) cylinder(d=POST_D, h=SHAFT_Z[1]-SHAFT_Z[0]);
+BOSS = [-97.1, 10.5];                                               // stop boss: the closed leg lands against it
 module cavities() {
   translate([XPV-3.2, 20.5, -52.5]) cube([6.4, 36, SKIN+52.5]);                                // spine channel under the skin
   translate([-134.7,9,-61.5]) cube([134.7-98.5, 19.5, 61.5+SKIN]);  // under the pad, deep
@@ -53,10 +52,10 @@ module base_all() {
       translate([-124,FL_Y[0],FL_Z[0]]) cube([32,3,32]);                                    // flange against the board, to z -30
     }
     cavities();
+    translate([HX,HY,-54]) cylinder(d=POST_D, h=10.01);                                 // socket for the shaft
     for (x=[-118,-98]) translate([x,0,-37]) rotate([-90,0,0]) cylinder(d=3.4, h=20, $fn=16);   // M3 through the board
   }
-  post();
-  translate([PIN_XY[0],PIN_XY[1],-44.01]) cylinder(d=7.4, h=14);                          // stop boss where the arm lands
+  translate([BOSS[0],BOSS[1],-44.01]) cylinder(d=6, h=12);                                // stop boss where the leg lands
   hook_peg(ANCHOR[0], ANCHOR[1]);
 }
 module p_rocker() difference() {
@@ -69,27 +68,39 @@ module p_rocker() difference() {
   }
   translate([XPV, 20, ZPV]) rotate([-90,0,0]) cylinder(d=3.2, h=40, $fn=20);
 }
-module p_hammer() difference() {
-  union() {
-    translate([0,0,-42]) linear_extrude(ARM_T) arm2d_k();
-    translate([-BAR_W/2,LA-BAR_D/2,-42]) cube([BAR_W,BAR_D,BAR_Z[1]-BAR_Z[0]]);                     // killing bar, 70 long
-    translate([-LUG_T/2, LUG_R-LUG_L/2, LUG_Z[0]]) cube([LUG_T, LUG_L, LUG_Z[1]-LUG_Z[0]+0.01]);   // lug
-    translate([0,27,-36]) { cylinder(d=4, h=6); translate([0,0,6]) cylinder(d=7, h=1.5); }            // hook for the drive spring / skein
-  }
-}
-module arm2d_k() difference() {
-  hull() { intersection() { circle(r=9); translate([-9,-5.5]) square([18,30]); } translate([0,LA]) circle(r=ARM_W/2); }
+LEG_Z = [[-42,-38],[24,28]];                                          // lower and upper leg, 4 mm steel
+STRAP_W = 25;  STRAP_T = 4;
+module leg2d() difference() {                                         // profiled flat: hub r9 (flat on the board side), widening to 25 at the bar
+  hull() { intersection() { circle(r=9); translate([-9,-5.5]) square([18,30]); } translate([-STRAP_W/2,30]) square([STRAP_W, LA+STRAP_T/2-30]); }
   circle(d=6.4);
 }
-module cap() difference() { translate([HX,HY,CAP_Z[0]]) cylinder(d=14, h=3); translate([HX,HY,CAP_Z[0]-1]) cylinder(d=6.4, h=5); }
+module p_hammer() {
+  for (z=LEG_Z) translate([0,0,z[0]]) linear_extrude(z[1]-z[0]) difference() { leg2d(); if (z[0]<0) translate([0,27]) circle(d=5, $fn=20); }   // hook hole in the lower leg only
+  translate([-STRAP_W/2, LA-STRAP_T/2, -42]) cube([STRAP_W, STRAP_T, 70]);                          // web = killing bar
+  translate([-LUG_T/2, LUG_R-LUG_L/2, LUG_Z[0]]) cube([LUG_T, LUG_L, LUG_Z[1]-LUG_Z[0]+0.01]);   // lug: a welded steel block (or a tab bent down from the leg)
+}
+module collar() difference() { translate([HX,HY,COLLAR_Z[0]]) cylinder(d=14, h=3); translate([HX,HY,COLLAR_Z[0]-1]) cylinder(d=6, h=5); }
 module hammer_w(phi, h=0) translate([0,0,h]) translate([HX,HY,0]) rotate(-phi) p_hammer();
 
+// flat pattern of the strap (2D, for the laser or the saw): lower leg, web and upper leg in one line. Bend lines at y = 54 and y = 124 (no bend allowance added).
+module flat_strap() {
+  difference() {
+    union() {
+      difference() { leg2d(); translate([0,27]) circle(d=5, $fn=20); }
+      translate([-STRAP_W/2, LA+STRAP_T/2-0.01]) square([STRAP_W, 70.02]);
+      translate([0, 2*(LA+STRAP_T/2)+70]) mirror([0,1]) leg2d();
+    }
+  }
+}
 PHI = PHI_END;  H = 0;  P = 0;
 if      (part=="kbase")   base_all();
 else if (part=="khammer") p_hammer();
 else if (part=="krocker") p_rocker();
-else if (part=="kcap")    cap();
+else if (part=="kflat")   flat_strap();
+else if (part=="kshaft")  shaft();
+else if (part=="kcollar") collar();
+else if (part=="kc_hammer_shaft") intersection() { hammer_w(PHI,H); shaft(); }
 else if (part=="kc_hammer_base")   intersection() { hammer_w(PHI,H); base_all(); }
 else if (part=="kc_hammer_rocker") intersection() { hammer_w(PHI,H); rocker_at(P) p_rocker(); }
 else if (part=="kc_rocker_base")   intersection() { rocker_at(P) p_rocker(); base_all(); }
-else if (part=="kassembly") { color("seagreen") base_all(); color("gold") rocker_at(P) p_rocker(); color("orangered") hammer_w(PHI,H); color("grey") cap(); }
+else if (part=="kassembly") { color("seagreen") base_all(); color("gold") rocker_at(P) p_rocker(); color("orangered") hammer_w(PHI,H); color("grey") shaft(); color("grey") collar(); }
