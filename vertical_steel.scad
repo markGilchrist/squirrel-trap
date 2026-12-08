@@ -14,9 +14,9 @@ $fn = 40;
 T = 3;                                        // sheet thickness
 LUG_Z = [-45, -42];                           // lug 3 mm long: 1 mm of engagement in the notch wall
 POCKET = [-7.0, 3.1];  POCKET_R = [LUG_R-4.7, LUG_R+4.7];
-SHAFT_Z = [-62, 44];
+SHAFT_Z = [-57, 44];
 RIDE = 1.0;
-SH = [-62, -59];                              // shelf
+SH = [-57, -54];                              // shelf, just under the lowest the plate can go (the plate tips only a few mm)
 Y_PV = 11.5;  Z_PV = -45.5;                   // plate hinge pin, along x, at the BOARD end
 PL_X = [-146.5, -101.5];  PL_Y = [14, 61];   // plate
 PL_ANG = 2.3;                                 // tipped by 2.3 deg: the notch wall drops 1.5 mm at its near edge and the free end only 2 mm
@@ -28,15 +28,15 @@ module m_base() {
   difference() {
     union() {
       translate([-150,6,SH[0]]) cube([58,58,T]);                                  // shelf
-      translate([-150,6,SH[0]]) cube([58,T,18]);                                  // back plate, up to z -44 so the legs pass over it
-      for (x=[-150,-106]) translate([x,9.5,SH[0]]) cube([T,3.8,19]);              // hinge uprights to z -43
+      translate([-150,6,SH[0]]) cube([58,T,13]);                                  // back plate, up to z -44 so the legs pass over it
+      for (x=[-150,-106]) translate([x,9.5,SH[0]]) cube([T,3.8,14]);              // hinge uprights to z -43
     }
-    for (x=[-118,-98]) translate([x,0,-53]) rotate([-90,0,0]) cylinder(d=5.5, h=20, $fn=16);   // screws through the board
+    for (x=[-118,-98]) translate([x,0,-50.5]) rotate([-90,0,0]) cylinder(d=5.5, h=20, $fn=16);   // screws through the board
     translate([HX,HY,SH[0]-1]) cylinder(d=POST_D, h=T+2);                                      // shaft hole (shaft is welded in)
     translate([-160,Y_PV,Z_PV]) rotate([0,90,0]) cylinder(d=3.2, h=70, $fn=16);                // hinge pin holes
   }
-  translate([BOSS[0],BOSS[1],SH[1]-0.01]) cylinder(d=6, h=27);                    // stop pin, to z -32
-  translate([ANCHOR[0],ANCHOR[1],SH[1]-0.01]) { cylinder(d=5, h=23); translate([0,0,21]) cylinder(d=8, h=2); }   // drive-spring stud, head at z -38..-36
+  translate([BOSS[0],BOSS[1],SH[1]-0.01]) cylinder(d=6, h=22);                    // stop pin, to z -32
+  translate([ANCHOR[0],ANCHOR[1],SH[1]-0.01]) { cylinder(d=5, h=18); translate([0,0,16]) cylinder(d=8, h=2); }   // drive-spring stud, head at z -38..-36
 }
 module m_plate() difference() {
   union() {
@@ -55,9 +55,9 @@ module m_pin() translate([-149.5,Y_PV,Z_PV]) rotate([0,90,0]) cylinder(d=3, h=46
 // flat patterns (2D). The plate is cut flat. The base is the shelf with the back plate unrolled behind it (bend line at y = 6); the two uprights are separate 3 mm pieces welded on.
 module flat_plate() projection(cut=false) m_plate();
 module flat_base() difference() {
-  union() { translate([-150,6]) square([58,58]); translate([-150,6-18]) square([58,18]); }
+  union() { translate([-150,6]) square([58,58]); translate([-150,6-13]) square([58,13]); }
   translate([HX,HY]) circle(d=POST_D);
-  for (x=[-118,-98]) translate([x,6-9]) circle(d=5.5);
+  for (x=[-118,-98]) translate([x,6-6.5]) circle(d=5.5);
 }
 PHI = PHI_END;  H = 0;  P = 0;
 if      (part=="mbase")   m_base();
